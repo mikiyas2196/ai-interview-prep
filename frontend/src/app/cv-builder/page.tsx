@@ -358,7 +358,7 @@ export default function CvBuilderPage() {
     <DashboardLayout>
       <div className="w-full space-y-6 max-w-6xl mx-auto pb-16 print:p-0 print:m-0 print:max-w-none min-w-0">
         {/* Top Header & Breadcrumb (Hidden during print) */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 print:hidden">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 print:hidden">
           <div className="min-w-0">
             <div className="flex items-center space-x-2 text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-1">
               <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
@@ -371,10 +371,10 @@ export default function CvBuilderPage() {
           </div>
 
           {/* Step Progress Indicators */}
-          <div className="flex items-center space-x-1 sm:space-x-2 bg-slate-900 border border-slate-800 p-1.5 rounded-2xl overflow-x-auto max-w-full scrollbar-thin shrink-0">
+          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 bg-slate-900 border border-slate-800 p-1.5 rounded-2xl">
             <button
               onClick={() => setCurrentStep(1)}
-              className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 currentStep === 1
                   ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
                   : 'text-slate-400 hover:text-slate-200'
@@ -386,7 +386,7 @@ export default function CvBuilderPage() {
             <ChevronRight className="w-3.5 h-3.5 text-slate-600 shrink-0" />
             <button
               onClick={() => setCurrentStep(2)}
-              className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 currentStep === 2
                   ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
                   : 'text-slate-400 hover:text-slate-200'
@@ -401,7 +401,7 @@ export default function CvBuilderPage() {
                 if (cvData) setCurrentStep(3);
                 else handleBuildCv();
               }}
-              className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 currentStep === 3
                   ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
                   : 'text-slate-400 hover:text-slate-200'
@@ -438,8 +438,8 @@ export default function CvBuilderPage() {
         {currentStep === 1 && (
           <div className="space-y-6 min-w-0">
             {/* Top Toolbar: Target Role & Quick Actions */}
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-              <div className="flex-1 w-full xl:max-w-md">
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="flex-1 w-full md:max-w-md min-w-0">
                 <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
                   Target Role / Specialty
                 </label>
@@ -462,11 +462,11 @@ export default function CvBuilderPage() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full md:w-auto">
                 <button
                   type="button"
                   onClick={handleQuickFillFromProfile}
-                  className="flex-1 sm:flex-none justify-center bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-300 border border-indigo-500/30 text-xs font-medium px-4 py-2.5 rounded-xl transition-all flex items-center space-x-2 cursor-pointer whitespace-nowrap"
+                  className="flex-1 sm:flex-initial justify-center bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-300 border border-indigo-500/30 text-xs font-medium px-4 py-2.5 rounded-xl transition-all flex items-center space-x-2 cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4 text-indigo-400 shrink-0" />
                   <span>Quick-Fill from Profile</span>
@@ -474,7 +474,7 @@ export default function CvBuilderPage() {
                 <button
                   type="button"
                   onClick={() => setCurrentStep(2)}
-                  className="flex-1 sm:flex-none justify-center bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition-all shadow-md shadow-indigo-600/20 flex items-center space-x-2 cursor-pointer whitespace-nowrap"
+                  className="flex-1 sm:flex-initial justify-center bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition-all shadow-md shadow-indigo-600/20 flex items-center space-x-2 cursor-pointer"
                 >
                   <span>Select Template</span>
                   <ArrowRight className="w-4 h-4 shrink-0" />
@@ -484,13 +484,13 @@ export default function CvBuilderPage() {
 
             {/* Main Questionnaire Box */}
             <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden w-full min-w-0">
-              {/* Category Navigation Pills */}
-              <div className="flex overflow-x-auto border-b border-slate-800 bg-slate-950/60 p-2 gap-1.5 scrollbar-thin">
+              {/* Category Navigation Pills - Responsive wrapping so all categories are accessible without horizontal scrolling */}
+              <div className="flex flex-wrap border-b border-slate-800 bg-slate-950/60 p-2 sm:p-2.5 gap-1.5 sm:gap-2">
                 {categories.map((cat, idx) => (
                   <button
                     key={cat.id || idx}
                     onClick={() => setActiveCategoryIndex(idx)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                       activeCategoryIndex === idx
                         ? 'bg-indigo-600 text-white shadow-sm font-semibold'
                         : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
