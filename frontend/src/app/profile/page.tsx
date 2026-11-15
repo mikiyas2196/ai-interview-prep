@@ -331,12 +331,12 @@ export default function ProfilePage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 min-w-0">
         {/* Header section with Insert CV button */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/80 border border-slate-800 p-5 rounded-2xl shadow-sm">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
-              <User className="w-6 h-6 text-indigo-400" /> Candidate Profile
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-slate-900/80 border border-slate-800 p-5 rounded-2xl shadow-sm">
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
+              <User className="w-5 sm:w-6 h-5 sm:h-6 text-indigo-400 shrink-0" /> Candidate Profile
             </h1>
             <p className="text-xs text-slate-400 mt-1">
               Maintain your professional background. The AI interviewer uses this data to customize question generation.
@@ -349,9 +349,9 @@ export default function ProfilePage() {
               setSelectedCvFile(null);
               setExtractedCvSummary(null);
             }}
-            className="bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-500 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-lg shadow-indigo-500/20 transition-all flex items-center justify-center gap-2 border border-indigo-400/30 whitespace-nowrap shrink-0 cursor-pointer"
+            className="bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-500 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl shadow-lg shadow-indigo-500/20 transition-all flex items-center justify-center gap-2 border border-indigo-400/30 whitespace-nowrap shrink-0 cursor-pointer self-start lg:self-auto"
           >
-            <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
+            <Sparkles className="w-4 h-4 text-amber-300 animate-pulse shrink-0" />
             <span>Insert CV (AI Auto-Fill)</span>
           </button>
         </div>
@@ -370,7 +370,7 @@ export default function ProfilePage() {
         )}
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-slate-800 space-x-1 overflow-x-auto text-sm">
+        <div className="flex border-b border-slate-800 space-x-1 overflow-x-auto text-xs sm:text-sm scrollbar-thin">
           <button
             onClick={() => setActiveTab('general')}
             className={`px-4 py-2.5 font-medium border-b-2 transition-colors flex items-center gap-2 whitespace-nowrap ${

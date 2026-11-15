@@ -17,6 +17,11 @@ use App\Http\Controllers\Api\ProgressController;
 |--------------------------------------------------------------------------
 */
 
+// Unauthenticated fallback route to prevent RouteNotFoundException
+Route::get('/auth/unauthenticated', function () {
+    return response()->json(['message' => 'Unauthenticated.'], 401);
+})->name('login');
+
 // Public Auth Routes
 Route::post('/auth/register', [AuthController::class, 'register']);
 Route::post('/auth/login', [AuthController::class, 'login']);

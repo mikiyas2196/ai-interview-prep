@@ -179,13 +179,13 @@ export default function PracticePage() {
         )}
 
         {/* Target Job Selector */}
-        <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
+        <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="w-full lg:max-w-md min-w-0">
             <label className="block text-xs font-semibold text-slate-300 mb-1">Target Job Vacancy Context</label>
             <select
               value={selectedJob}
               onChange={(e) => setSelectedJob(e.target.value)}
-              className="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-slate-100 text-xs focus:outline-none focus:border-indigo-500"
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-slate-100 text-xs focus:outline-none focus:border-indigo-500 min-w-0 truncate"
             >
               <option value="">General Candidate Profile (No Target Job)</option>
               {jobs.map((j) => (
@@ -196,9 +196,9 @@ export default function PracticePage() {
             </select>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
             <label className="text-xs font-semibold text-slate-300">Difficulty:</label>
-            <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs">
+            <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs shrink-0">
               {['beginner', 'intermediate', 'advanced'].map((lvl) => (
                 <button
                   key={lvl}

@@ -122,30 +122,30 @@ export default function JobsPage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 min-w-0">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
-              <Briefcase className="w-6 h-6 text-indigo-400" /> Target Job Vacancies
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
+              <Briefcase className="w-5 sm:w-6 h-5 sm:h-6 text-indigo-400 shrink-0" /> Target Job Vacancies
             </h1>
             <p className="text-xs text-slate-400 mt-1">
               Add job descriptions to let AI extract required technical skills, soft skills, and key interview topics.
             </p>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
             <button
               onClick={() => setShowResumeModal(true)}
-              className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors"
+              className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer"
             >
-              <UploadCloud className="w-4 h-4 text-indigo-400" /> Upload CV / Resume
+              <UploadCloud className="w-4 h-4 text-indigo-400 shrink-0" /> Upload CV / Resume
             </button>
             <button
               onClick={() => setShowAddModal(true)}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors shadow-lg shadow-indigo-600/20"
+              className="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors shadow-lg shadow-indigo-600/20 cursor-pointer"
             >
-              <Plus className="w-4 h-4" /> Add Job Vacancy
+              <Plus className="w-4 h-4 shrink-0" /> Add Job Vacancy
             </button>
           </div>
         </div>

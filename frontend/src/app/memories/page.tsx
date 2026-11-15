@@ -86,12 +86,12 @@ export default function MemoriesPage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6 max-w-5xl">
+      <div className="space-y-6 max-w-5xl min-w-0">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
-              <Brain className="w-6 h-6 text-indigo-400" /> Candidate AI Memory Privacy & Controls
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
+              <Brain className="w-5 sm:w-6 h-5 sm:h-6 text-indigo-400 shrink-0" /> Candidate AI Memory Privacy & Controls
             </h1>
             <p className="text-xs text-slate-400 mt-1">
               You are in full control of what the AI coach remembers about your performance, strengths, and weak areas.
@@ -100,9 +100,9 @@ export default function MemoriesPage() {
 
           <button
             onClick={handleClearAll}
-            className="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors self-start sm:self-auto"
+            className="bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors self-start sm:self-auto shrink-0 cursor-pointer"
           >
-            <Trash2 className="w-3.5 h-3.5" /> Clear All Interview Memories
+            <Trash2 className="w-3.5 h-3.5 shrink-0" /> Clear All Memories
           </button>
         </div>
 

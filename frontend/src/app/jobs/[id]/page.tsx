@@ -92,12 +92,12 @@ export default function JobDetailPage() {
         </Link>
 
         {/* Job Header Banner */}
-        <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
+        <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1 min-w-0">
             <span className="bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
               {job.company || 'Target Job'}
             </span>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-100 mt-1">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100 mt-1">
               {job.job_title}
             </h1>
             <p className="text-xs text-slate-400">
@@ -105,11 +105,11 @@ export default function JobDetailPage() {
             </p>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
             <button
               onClick={handleReanalyze}
               disabled={reanalyzing}
-              className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors"
+              className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${reanalyzing ? 'animate-spin' : ''}`} />
               <span>{reanalyzing ? 'Analyzing...' : 'Re-Analyze AI'}</span>
@@ -126,18 +126,18 @@ export default function JobDetailPage() {
         {/* Skill Gap Analysis Box */}
         {skillGap && (
           <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-3">
-                <div className="p-2.5 bg-indigo-600/20 text-indigo-400 rounded-xl">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center space-x-3 min-w-0">
+                <div className="p-2.5 bg-indigo-600/20 text-indigo-400 rounded-xl shrink-0">
                   <Sparkles className="w-5 h-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-bold text-slate-100 text-base">Candidate Skill Gap Analysis</h3>
                   <p className="text-xs text-slate-400">Cross-referencing your candidate profile skills against required vacancy skills</p>
                 </div>
               </div>
 
-              <div className="text-right">
+              <div className="text-left sm:text-right shrink-0">
                 <div className="text-2xl font-extrabold text-indigo-400">{skillGap.match_percentage}%</div>
                 <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Requirements Match</div>
               </div>

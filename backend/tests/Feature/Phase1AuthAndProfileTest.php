@@ -68,4 +68,11 @@ class Phase1AuthAndProfileTest extends TestCase
         $profileResponse->assertStatus(200)
             ->assertJsonPath('data.skills.0.name', 'Laravel 12');
     }
+
+    public function test_unauthenticated_request_returns_401_without_login_route_error()
+    {
+        // Calling an unauthenticated API route without Accept header should return 401, not 500
+        $response = $this->get('/api/profile');
+        $response->assertStatus(401);
+    }
 }

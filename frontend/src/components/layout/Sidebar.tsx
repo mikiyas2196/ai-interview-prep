@@ -13,7 +13,8 @@ import {
   BookOpen,
   Brain,
   Sliders,
-  ChevronRight
+  ChevronRight,
+  FileText
 } from 'lucide-react';
 
 export const Sidebar: React.FC = () => {
@@ -22,6 +23,7 @@ export const Sidebar: React.FC = () => {
 
   const navItems = [
     { labelKey: 'nav.dashboard', defaultLabel: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+    { labelKey: 'nav.cv_builder', defaultLabel: 'AI CV Builder', href: '/cv-builder', icon: FileText, badgeKey: 'nav.badge.ai', defaultBadge: 'AI 5 Templates' },
     { labelKey: 'nav.profile', defaultLabel: 'Candidate Profile', href: '/profile', icon: UserCheck },
     { labelKey: 'nav.jobs', defaultLabel: 'Target Jobs', href: '/jobs', icon: Briefcase },
     { labelKey: 'nav.practice', defaultLabel: 'Practice Mode', href: '/practice', icon: PlayCircle },
@@ -32,7 +34,7 @@ export const Sidebar: React.FC = () => {
   ];
 
   return (
-    <aside className="w-64 border-r border-slate-800 bg-slate-900/90 text-slate-300 flex flex-col justify-between hidden md:flex min-h-[calc(100vh-4rem)]">
+    <aside className="w-60 lg:w-64 shrink-0 border-r border-slate-800 bg-slate-900/90 text-slate-300 flex flex-col justify-between hidden md:flex min-h-[calc(100vh-4rem)]">
       <div className="p-4 space-y-1">
         <div className="px-3 py-2 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
           {t('nav.platform_navigation', 'Platform Navigation')}

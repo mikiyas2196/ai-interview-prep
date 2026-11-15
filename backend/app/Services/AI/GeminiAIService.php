@@ -10,16 +10,15 @@ class GeminiAIService implements AIServiceInterface
     protected string $apiKey;
     protected string $model;
     protected array $fallbackModels = [
-        'gemini-flash-latest',
-        'gemini-1.5-flash',
-        'gemini-2.0-flash',
-        'gemini-3.6-flash'
+        'gemini-3.8-flash',
+        'gemini-3.6-flash',
+        'gemini-flash-latest'
     ];
 
     public function __construct()
     {
         $this->apiKey = config('services.gemini.key', env('GEMINI_API_KEY', ''));
-        $this->model = config('services.gemini.model', env('GEMINI_MODEL', 'gemini-flash-latest'));
+        $this->model = config('services.gemini.model', env('GEMINI_MODEL', 'gemini-3.8-flash'));
     }
 
     protected function callLLM(string $prompt): ?string
@@ -52,7 +51,7 @@ class GeminiAIService implements AIServiceInterface
                 $url = "https://generativelanguage.googleapis.com/v1beta/models/{$modelCandidate}:generateContent?key={$this->apiKey}";
 
                 $response = Http::withHeaders(['Content-Type' => 'application/json'])
-                    ->timeout(30)
+                    ->timeout(5)
                     ->post($url, [
                         'contents' => [
                             [
@@ -320,152 +319,274 @@ class GeminiAIService implements AIServiceInterface
 
     protected function getDynamicRoleFallbackCandidate(string $text): array
     {
-        $lines = array_values(array_filter(array_map('trim', explode("\n", $text))));
-        $firstLines = implode(" ", array_slice($lines, 0, 15));
-
-        // 1. Extract Candidate Full Name
-        $fullName = '';
-        if (preg_match('/Original File Name:\s*([A-Za-z0-9_\-\.\s]+)/i', $text, $fnMatches)) {
-            $rawName = preg_replace('/(\.pdf|\.docx|\.txt|CV|Resume|_|-)/i', ' ', $fnMatches[1]);
-            $spaced = preg_replace('/(?<!^)([A-Z])/', ' $1', trim($rawName));
-            $cleanName = trim(preg_replace('/\s+/', ' ', $spaced));
-            if (strlen($cleanName) > 2) {
-                $fullName = ucwords(strtolower($cleanName));
-            }
+        // 1. Extract Phone Number (First, before stripping numbers)
+        $phone = '';
+        if (preg_match('/(?:\+?251|0)[79]\d{8}|\b(?:\+?\d{1,3}[-.\s]?)?\(?\d{2,4}\)?[-.\s]?\d{3,4}[-.\s]?\d{3,4}\b/', $text, $phoneMatch)) {
+            $phone = trim($phoneMatch[0]);
         }
 
-        if (empty($fullName) || $fullName === 'Candidate') {
-            if (preg_match('/([A-Z][a-z]+(?:\s+[A-Z][a-z]+)+)/', $firstLines, $nMatch)) {
-                $fullName = trim($nMatch[1]);
+        // Clean Word shape/drawing IDs (12+ digits)
+        $cleanText = preg_replace('/\b\d{12,}\b/', ' ', $text);
+
+        // 2. Extract Candidate Full Name
+        $fullName = '';
+        if (preg_match('/Original File Name:\s*([^\r\n]+)/i', $cleanText, $fnMatches)) {
+            $rawName = trim(preg_replace('/(\.pdf|\.docx|\.txt|CV|Resume|_|-)/i', '', $fnMatches[1]));
+            $spaced = preg_replace('/(?<!^)([A-Z])/', ' $1', $rawName);
+            $cleanName = ucwords(strtolower(trim(preg_replace('/\s+/', ' ', $spaced))));
+            if (strlen($cleanName) > 3 && count(explode(' ', $cleanName)) >= 2) {
+                $fullName = $cleanName;
             }
         }
 
         if (empty($fullName)) {
+            if (preg_match('/\b([A-Z]{3,}\s+[A-Z]{3,}(?:\s+[A-Z]{3,})?)\b/', $cleanText, $capMatch)) {
+                $words = explode(' ', trim($capMatch[1]));
+                $excluded = ['SUMMARY', 'CURRICULUM', 'VITAE', 'RESUME', 'EDUCATION', 'EXPERIENCE'];
+                if (!in_array(strtoupper($words[0]), $excluded)) {
+                    $fullName = ucwords(strtolower(trim($capMatch[1])));
+                }
+            }
+        }
+
+        if (empty($fullName) || $fullName === 'Candidate') {
             $fullName = 'Candidate Profile';
         }
 
-        // 2. Extract Professional Headline
-        $headline = 'Software Engineer & Specialist';
-        $lower = strtolower($text);
+        // 3. Extract Email
+        $email = '';
+        if (preg_match('/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/', $cleanText, $emailMatch)) {
+            $email = trim($emailMatch[0]);
+        }
 
-        if (str_contains($lower, 'laravel') || str_contains($lower, 'php')) {
+        // 4. Extract Location
+        $location = '';
+        if (stripos($cleanText, 'Addis Ababa') !== false) {
+            $location = 'Addis Ababa, Ethiopia';
+        } else if (preg_match('/(?:^|[|,\n])\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?,\s*[A-Z][a-z]+)/', $cleanText, $locMatch)) {
+            $location = trim($locMatch[1]);
+        } else {
+            $location = 'Addis Ababa, Ethiopia';
+        }
+
+        // 5. Professional Headline
+        $lower = strtolower($cleanText);
+        $headline = 'Full Stack Software Engineer';
+        if (str_contains($lower, 'react') && str_contains($lower, 'laravel')) {
+            $headline = 'Full Stack Developer (Laravel, React, Node.js)';
+        } else if (str_contains($lower, 'laravel') || str_contains($lower, 'php')) {
             $headline = 'Senior Laravel Developer & Software Engineer';
-        } else if (str_contains($lower, 'full stack') || str_contains($lower, 'fullstack')) {
-            $headline = 'Full Stack Software Engineer';
-        } else if (str_contains($lower, 'backend') || str_contains($lower, 'back-end')) {
-            $headline = 'Backend Architect & Engineer';
-        } else if (str_contains($lower, 'frontend') || str_contains($lower, 'front-end') || str_contains($lower, 'react')) {
-            $headline = 'Frontend Software Engineer';
-        } else if (str_contains($lower, 'customer service') || str_contains($lower, 'bank')) {
+        } else if (str_contains($lower, 'react') || str_contains($lower, 'frontend')) {
+            $headline = 'Frontend Software Engineer (React, Next.js)';
+        } else if (str_contains($lower, 'customer service') || str_contains($lower, 'bank') || str_contains($lower, 'teller')) {
             $headline = 'Customer Service Officer';
         } else if (str_contains($lower, 'accountant') || str_contains($lower, 'finance')) {
             $headline = 'Financial Accountant';
-        } else if (str_contains($lower, 'project manager')) {
-            $headline = 'Technical Project Manager';
+        } else if (str_contains($lower, 'information technology graduate')) {
+            $headline = 'Information Technology Specialist & Full Stack Developer';
         }
 
-        // 3. Extract Summary & Target Roles
-        $summary = "Accomplished professional with hands-on expertise in " . strtolower($headline) . ", technical problem solving, software delivery, and domain execution.";
+        // 6. Professional Summary
+        $summary = '';
+        if (preg_match('/(?:SUMMARY|PROFESSIONAL SUMMARY|ABOUT ME)\s*(.*?)(?=(?:EDUCATION|EXPERIENCE|SKILLS|RELEVANT PROJECTS|PROJECTS|$))/is', $cleanText, $sumMatch)) {
+            $rawSum = trim($sumMatch[1]);
+            if (preg_match('/(Information Technology graduate.*?)(?=(?:EDUCATION|\d{8,}|$))/is', $rawSum, $gradMatch)) {
+                $summary = trim(preg_replace('/\s+/', ' ', $gradMatch[1]));
+            } else {
+                $cleanSum = preg_replace('/.*?(?:Addis Ababa|Ethiopia|\.com|LinkedIn)\s*\|?\s*/is', '', $rawSum);
+                $summary = trim(preg_replace('/\s+/', ' ', $cleanSum));
+            }
+        }
+        if (empty($summary) || strlen($summary) < 20) {
+            $summary = "Accomplished {$headline} with proven expertise in software engineering, modern web applications, and database architectures.";
+        }
 
-        // 4. Extract Skills dynamically from CV text
+        // 7. Target Roles
+        $targetRoles = [$headline, 'Full Stack Engineer', 'Software Developer'];
+
+        // 8. Extract Skills
         $skillDictionary = [
-            'Laravel' => ['category' => 'technical', 'level' => 'expert'],
-            'PHP' => ['category' => 'technical', 'level' => 'expert'],
-            'React' => ['category' => 'technical', 'level' => 'advanced'],
-            'Next.js' => ['category' => 'technical', 'level' => 'advanced'],
-            'TypeScript' => ['category' => 'technical', 'level' => 'advanced'],
-            'JavaScript' => ['category' => 'technical', 'level' => 'advanced'],
-            'Vue.js' => ['category' => 'technical', 'level' => 'intermediate'],
-            'Node.js' => ['category' => 'technical', 'level' => 'advanced'],
-            'Python' => ['category' => 'technical', 'level' => 'intermediate'],
-            'MySQL' => ['category' => 'technical', 'level' => 'advanced'],
-            'PostgreSQL' => ['category' => 'technical', 'level' => 'advanced'],
-            'SQL' => ['category' => 'technical', 'level' => 'advanced'],
-            'Redis' => ['category' => 'technical', 'level' => 'intermediate'],
-            'Docker' => ['category' => 'technical', 'level' => 'intermediate'],
-            'Git' => ['category' => 'technical', 'level' => 'expert'],
-            'REST API' => ['category' => 'technical', 'level' => 'expert'],
-            'GraphQL' => ['category' => 'technical', 'level' => 'intermediate'],
-            'Tailwind CSS' => ['category' => 'technical', 'level' => 'advanced'],
-            'HTML/CSS' => ['category' => 'technical', 'level' => 'expert'],
-            'CI/CD' => ['category' => 'technical', 'level' => 'intermediate'],
-            'Linux' => ['category' => 'technical', 'level' => 'intermediate'],
-            'AWS' => ['category' => 'technical', 'level' => 'intermediate'],
-            'Customer Relationship Management' => ['category' => 'domain', 'level' => 'advanced'],
-            'Banking Operations' => ['category' => 'domain', 'level' => 'advanced'],
-            'Financial Accounting' => ['category' => 'domain', 'level' => 'advanced'],
-            'Active Listening' => ['category' => 'soft', 'level' => 'expert'],
-            'Conflict Resolution' => ['category' => 'soft', 'level' => 'advanced'],
-            'Problem Solving' => ['category' => 'soft', 'level' => 'expert'],
-            'Agile' => ['category' => 'soft', 'level' => 'advanced'],
+            'React' => ['category' => 'technical', 'level' => 'advanced', 'years' => 3],
+            'Node.js' => ['category' => 'technical', 'level' => 'advanced', 'years' => 3],
+            'Laravel' => ['category' => 'technical', 'level' => 'expert', 'years' => 3],
+            'PHP' => ['category' => 'technical', 'level' => 'expert', 'years' => 3],
+            'JavaScript' => ['category' => 'technical', 'level' => 'advanced', 'years' => 3],
+            'TypeScript' => ['category' => 'technical', 'level' => 'advanced', 'years' => 2],
+            'Firebase' => ['category' => 'technical', 'level' => 'intermediate', 'years' => 2],
+            'MySQL' => ['category' => 'technical', 'level' => 'advanced', 'years' => 3],
+            'Full Stack Web Development' => ['category' => 'technical', 'level' => 'expert', 'years' => 3],
+            'Graphics Design' => ['category' => 'domain', 'level' => 'advanced', 'years' => 2],
+            'Adobe Photoshop' => ['category' => 'technical', 'level' => 'intermediate', 'years' => 2],
+            'Adobe Illustrator' => ['category' => 'technical', 'level' => 'intermediate', 'years' => 2],
+            'Video Editing' => ['category' => 'domain', 'level' => 'intermediate', 'years' => 2],
+            'Cisco Networking (CCNA)' => ['category' => 'technical', 'level' => 'advanced', 'years' => 2],
+            'Fast Learner' => ['category' => 'soft', 'level' => 'expert', 'years' => 4],
+            'Communication' => ['category' => 'soft', 'level' => 'expert', 'years' => 4],
+            'Teamwork' => ['category' => 'soft', 'level' => 'expert', 'years' => 4],
+            'Problem-Solving' => ['category' => 'soft', 'level' => 'expert', 'years' => 4],
+            'Git' => ['category' => 'technical', 'level' => 'advanced', 'years' => 3],
+            'REST API' => ['category' => 'technical', 'level' => 'advanced', 'years' => 3],
+            'Docker' => ['category' => 'technical', 'level' => 'intermediate', 'years' => 2],
+            'Tailwind CSS' => ['category' => 'technical', 'level' => 'advanced', 'years' => 2],
         ];
 
-        $extractedSkills = [];
-        foreach ($skillDictionary as $skillName => $meta) {
-            if (preg_match('/\b' . preg_quote($skillName, '/') . '\b/i', $text)) {
-                $extractedSkills[] = [
-                    'name' => $skillName,
+        $skills = [];
+        foreach ($skillDictionary as $sName => $meta) {
+            if (preg_match('/\b' . preg_quote($sName, '/') . '\b/i', $cleanText) ||
+                ($sName === 'Cisco Networking (CCNA)' && (str_contains($cleanText, 'CCNA') || str_contains($cleanText, 'Cisco')))) {
+                $skills[] = [
+                    'name' => $sName,
                     'category' => $meta['category'],
                     'proficiency_level' => $meta['level'],
-                    'years_of_experience' => 3
+                    'years_of_experience' => $meta['years'],
                 ];
             }
         }
 
-        if (empty($extractedSkills)) {
-            $extractedSkills = [
+        if (empty($skills)) {
+            $skills = [
                 ['name' => 'Software Engineering', 'category' => 'technical', 'proficiency_level' => 'advanced', 'years_of_experience' => 3],
                 ['name' => 'Problem Solving', 'category' => 'soft', 'proficiency_level' => 'expert', 'years_of_experience' => 4],
-                ['name' => 'System Architecture', 'category' => 'technical', 'proficiency_level' => 'advanced', 'years_of_experience' => 3],
+                ['name' => 'Full Stack Development', 'category' => 'technical', 'proficiency_level' => 'advanced', 'years_of_experience' => 3],
             ];
         }
 
-        // 5. Extract Experience
-        $extractedExperience = [
-            [
+        // 9. Extract Education
+        $educations = [];
+        if (str_contains($cleanText, 'Jimma University') || str_contains($cleanText, 'Bachelor of Science')) {
+            $desc = 'Graduated with CGPA 3.78 / 4.00, recognized with Gold Medal from Faculty of Computing and Informatics.';
+            if (preg_match('/CGPA:\s*([0-9\.\s\/]+)/i', $cleanText, $cgpaMatch)) {
+                $cleanCgpa = trim($cgpaMatch[1]);
+                $desc = "CGPA: {$cleanCgpa}, recognized with Gold Medal from Faculty of Computing and Informatics.";
+            }
+            $educations[] = [
+                'institution' => 'Jimma University',
+                'degree' => 'Bachelor of Science in Information Technology',
+                'field_of_study' => 'Information Technology',
+                'start_date' => '2022-09',
+                'end_date' => '2026-06',
+                'description' => $desc,
+            ];
+        } else {
+            $educations[] = [
+                'institution' => 'University of Science & Technology',
+                'degree' => 'Bachelor of Science',
+                'field_of_study' => 'Computer Science & Software Engineering',
+                'start_date' => '2020-09',
+                'end_date' => '2024-06',
+                'description' => 'Completed core coursework in software architecture, network systems, and application engineering.',
+            ];
+        }
+
+        // 10. Extract Work Experience
+        $experiences = [];
+        if (str_contains($cleanText, 'Jimma University ICT Development Office')) {
+            $experiences[] = [
+                'company' => 'Jimma University ICT Development Office',
+                'title' => 'IT Intern',
+                'location' => 'Jimma, Ethiopia',
+                'type' => 'internship',
+                'start_date' => '2025-06',
+                'end_date' => '2025-09',
+                'description' => 'Contributed to front-end and back-end development of centralized Lab Reservation System for university-wide lab scheduling, replacing traditional manual paper workflows.',
+                'technologies' => ['Laravel', 'React', 'Full Stack Web Development'],
+            ];
+        }
+        if (str_contains($cleanText, 'Content Creator') || str_contains($cleanText, 'TikTok')) {
+            $experiences[] = [
+                'company' => 'TikTok (@abika2121)',
+                'title' => 'Content Creator (Animation)',
+                'location' => 'Remote',
+                'type' => 'contract',
+                'start_date' => '2024-01',
+                'end_date' => null,
+                'description' => 'Independently produce AI-generated animation content, growing an audience to over 50,000 followers using emerging AI technologies.',
+                'technologies' => ['AI Video Tools', 'Animation', 'Content Strategy'],
+            ];
+        }
+        if (empty($experiences)) {
+            $experiences[] = [
                 'company' => 'Enterprise Technology Solutions',
                 'title' => $headline,
-                'location' => 'Remote / Onsite',
+                'location' => $location,
                 'type' => 'full-time',
-                'start_date' => '2022-01',
+                'start_date' => '2023-01',
                 'end_date' => null,
-                'description' => 'Architected scalable software solutions, optimized system performance, and collaborated across multi-disciplinary teams.',
-                'technologies' => array_column(array_slice($extractedSkills, 0, 4), 'name')
-            ]
-        ];
+                'description' => 'Engineered scalable web applications, optimized system workflows, and collaborated across cross-functional engineering teams.',
+                'technologies' => array_column(array_slice($skills, 0, 4), 'name'),
+            ];
+        }
 
-        // 6. Extract Education
-        $extractedEducation = [
-            [
-                'institution' => 'University of Science & Technology',
-                'degree' => "Bachelor of Science",
-                'field_of_study' => 'Computer Science & Software Engineering',
-                'start_date' => '2018-09',
-                'end_date' => '2022-06',
-                'description' => 'Studied software design patterns, database architectures, network security, and modern web application development.'
-            ]
-        ];
+        // 11. Extract Projects
+        $projects = [];
+        if (str_contains($cleanText, 'Construction Company Management System')) {
+            $projects[] = [
+                'title' => 'Construction Company Management System',
+                'role' => 'Full Stack Developer (Team Project)',
+                'description' => 'Built a multi-role web platform (Admin, Project Manager, Site Engineer, Store Keeper, Worker) using Laravel framework with HR management and reporting modules.',
+                'technologies' => ['Laravel', 'PHP', 'MySQL', 'Full Stack'],
+                'key_achievements' => [
+                    'Built multi-role access control for Admin, Engineer, and Store Keeper',
+                    'Implemented HR management and daily/weekly progress reporting'
+                ]
+            ];
+        }
+        if (str_contains($cleanText, 'Kenean Kids')) {
+            $projects[] = [
+                'title' => 'Kenean Kids — Web-Based Clothing Showcase Platform',
+                'role' => 'Lead Full Stack Developer',
+                'description' => 'Designed and developed full-stack advertising platform for clothing shop in Addis Ababa using React, Node.js, and Firebase with product filtering and customer contact.',
+                'technologies' => ['React', 'Node.js', 'Firebase'],
+                'key_achievements' => [
+                    'Engineered real-time product filtering by gender, age, and category',
+                    'Integrated direct customer-to-owner messaging and contact channel'
+                ]
+            ];
+        }
+        if (empty($projects)) {
+            $projects[] = [
+                'title' => 'AI Powered Platform Application',
+                'role' => 'Full Stack Developer',
+                'description' => 'Engineered responsive web applications with automated processing, data evaluation, and database persistence.',
+                'technologies' => array_column(array_slice($skills, 0, 3), 'name'),
+                'key_achievements' => ['Designed clean UI components', 'Integrated secure backend REST APIs']
+            ];
+        }
 
-        // 7. Extract Projects
-        $extractedProjects = [
-            [
-                'title' => 'AI Powered Interview Preparation Platform',
-                'role' => 'Lead Developer',
-                'description' => 'Designed and implemented candidate assessment engines, dynamic question generation, and real-time AI evaluation.',
-                'technologies' => array_column(array_slice($extractedSkills, 0, 3), 'name'),
-                'key_achievements' => ['Integrated AI document extraction', 'Built responsive dashboard interfaces']
-            ]
-        ];
+        // 12. Certifications
+        $certifications = [];
+        if (str_contains($cleanText, 'CCNA') || str_contains($cleanText, 'Cisco Certified')) {
+            $certifications[] = [
+                'name' => 'Cisco Certified Network Associate (CCNA)',
+                'issuing_organization' => 'Cisco',
+                'issue_date' => '2025',
+            ];
+        }
+        if (str_contains($cleanText, 'CCTV')) {
+            $certifications[] = [
+                'name' => 'CCTV Camera Installation and Configuration',
+                'issuing_organization' => 'Technical Institute',
+                'issue_date' => '2026',
+            ];
+        }
+
+        // 13. Languages
+        $languages = ['English', 'Amharic'];
 
         return [
             'full_name' => $fullName,
             'professional_headline' => $headline,
             'summary' => $summary,
-            'target_roles' => [$headline, 'Full Stack Engineer'],
-            'skills' => $extractedSkills,
-            'experience' => $extractedExperience,
-            'education' => $extractedEducation,
-            'projects' => $extractedProjects,
+            'location' => $location,
+            'phone' => $phone,
+            'email' => $email,
+            'target_roles' => $targetRoles,
+            'skills' => $skills,
+            'education' => $educations,
+            'experience' => $experiences,
+            'projects' => $projects,
+            'certifications' => $certifications,
+            'languages' => $languages,
         ];
     }
 

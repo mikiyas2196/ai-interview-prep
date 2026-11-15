@@ -74,18 +74,18 @@ function InterviewReportContent() {
       </Link>
 
       {/* Header Banner */}
-      <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-1">
+      <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="space-y-1 min-w-0">
           <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs px-2.5 py-0.5 rounded-full font-bold uppercase">
             COMPLETED MOCK REPORT
           </span>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-100 mt-1">{session.title}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100 mt-1">{session.title}</h1>
           <p className="text-xs text-slate-400">
             Job Context: {session.job_posting?.job_title || 'Software Engineer'} • Category: {session.category}
           </p>
         </div>
 
-        <div className="flex items-center space-x-6 bg-slate-950 p-4 rounded-xl border border-slate-800">
+        <div className="flex items-center space-x-6 bg-slate-950 p-4 rounded-xl border border-slate-800 shrink-0">
           <div className="text-center">
             <div className="text-3xl font-extrabold text-indigo-400">{report.overall_score} / 10</div>
             <div className="text-[10px] text-slate-400 uppercase font-bold">Overall Score</div>
@@ -177,10 +177,10 @@ function InterviewReportContent() {
       </div>
 
       {/* Suggested Next Practice */}
-      <div className="bg-indigo-600/20 border border-indigo-500/30 p-6 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-4">
-        <div>
+      <div className="bg-indigo-600/20 border border-indigo-500/30 p-6 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="min-w-0">
           <h3 className="font-bold text-slate-100 text-base flex items-center gap-2">
-            <Brain className="w-5 h-5 text-indigo-400" /> AI Long-Term Memory Updated
+            <Brain className="w-5 h-5 text-indigo-400 shrink-0" /> AI Long-Term Memory Updated
           </h3>
           <p className="text-xs text-slate-400">
             Identified weaknesses have been extracted into your AI candidate memory bank for future personalization.
@@ -189,7 +189,7 @@ function InterviewReportContent() {
 
         <Link
           href="/practice"
-          className="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-5 py-2.5 rounded-xl text-xs flex items-center gap-2 shrink-0"
+          className="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-5 py-2.5 rounded-xl text-xs flex items-center gap-2 shrink-0 self-start lg:self-auto"
         >
           <PlayCircle className="w-4 h-4" />
           <span>Start Targeted Weakness Practice</span>

@@ -261,7 +261,7 @@ function MockInterviewContent() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 min-w-0">
       {/* Animated AI Avatar Banner Header */}
       <AIAvatarVisualizer
         state={submitting ? 'evaluating' : isVoiceRecording ? 'listening' : avatarState}

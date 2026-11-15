@@ -21,11 +21,11 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans relative">
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans relative w-full overflow-x-hidden">
       <Navbar />
-      <div className="flex flex-1">
+      <div className="flex flex-1 w-full min-w-0">
         <Sidebar />
-        <main className="flex-1 p-4 sm:p-6 md:p-8 max-w-7xl mx-auto w-full pb-20 md:pb-8">
+        <main className="flex-1 min-w-0 p-3 sm:p-6 md:p-8 max-w-7xl mx-auto w-full pb-20 md:pb-8">
           {children}
         </main>
       </div>

@@ -9,6 +9,8 @@ use App\Models\UserSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -21,29 +23,48 @@ class AuthController extends Controller
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-        ]);
+        try {
+            $data = DB::transaction(function () use ($validated) {
+                $user = User::create([
+                    'name' => $validated['name'],
+                    'email' => $validated['email'],
+                    'password' => Hash::make($validated['password']),
+                ]);
 
-        // Auto-create Profile and UserSetting
-        Profile::create([
-            'user_id' => $user->id,
-            'full_name' => $user->name,
-        ]);
+                // Auto-create Profile and UserSetting
+                Profile::create([
+                    'user_id' => $user->id,
+                    'full_name' => $user->name,
+                ]);
 
-        UserSetting::create([
-            'user_id' => $user->id,
-        ]);
+                UserSetting::create([
+                    'user_id' => $user->id,
+                ]);
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+                $token = $user->createToken('auth_token')->plainTextToken;
 
-        return response()->json([
-            'message' => 'User registered successfully',
-            'user' => $user->load(['profile', 'settings']),
-            'token' => $token,
-        ], 201);
+                return [
+                    'user' => $user->load(['profile', 'settings']),
+                    'token' => $token,
+                ];
+            });
+
+            return response()->json([
+                'message' => 'User registered successfully',
+                'user' => $data['user'],
+                'token' => $data['token'],
+            ], 201);
+        } catch (\Throwable $e) {
+            Log::error('User registration failed: ' . $e->getMessage(), [
+                'exception' => $e,
+                'email' => $validated['email'] ?? null,
+            ]);
+
+            return response()->json([
+                'message' => 'Registration failed due to a server error. Please try again.',
+                'error' => config('app.debug') ? $e->getMessage() : null,
+            ], 500);
+        }
     }
 
     public function login(Request $request)

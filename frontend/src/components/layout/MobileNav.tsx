@@ -17,7 +17,8 @@ import {
   Brain,
   Sliders,
   LogOut,
-  Sparkles
+  Sparkles,
+  FileText
 } from 'lucide-react';
 
 export const MobileNav: React.FC = () => {
@@ -28,14 +29,15 @@ export const MobileNav: React.FC = () => {
 
   const bottomItems = [
     { labelKey: 'nav.dashboard', defaultLabel: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+    { labelKey: 'nav.cv_builder', defaultLabel: 'CV Builder', href: '/cv-builder', icon: FileText, badge: 'AI' },
     { labelKey: 'nav.profile', defaultLabel: 'Profile', href: '/profile', icon: UserCheck },
-    { labelKey: 'nav.jobs', defaultLabel: 'Jobs', href: '/jobs', icon: Briefcase },
     { labelKey: 'nav.practice', defaultLabel: 'Practice', href: '/practice', icon: PlayCircle },
-    { labelKey: 'nav.mock', defaultLabel: 'Mock', href: '/mock-interview', icon: Video, badge: 'AI' },
+    { labelKey: 'nav.mock', defaultLabel: 'Mock', href: '/mock-interview', icon: Video, badge: 'Live' },
   ];
 
   const drawerItems = [
     { labelKey: 'nav.dashboard', defaultLabel: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+    { labelKey: 'nav.cv_builder', defaultLabel: 'AI CV Builder', href: '/cv-builder', icon: FileText, badge: 'AI 5 Templates' },
     { labelKey: 'nav.profile', defaultLabel: 'Candidate Profile', href: '/profile', icon: UserCheck },
     { labelKey: 'nav.jobs', defaultLabel: 'Target Jobs', href: '/jobs', icon: Briefcase },
     { labelKey: 'nav.practice', defaultLabel: 'Practice Mode', href: '/practice', icon: PlayCircle },

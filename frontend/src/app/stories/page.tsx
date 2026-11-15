@@ -99,12 +99,12 @@ export default function StoriesPage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 min-w-0">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
-              <BookOpen className="w-6 h-6 text-indigo-400" /> Candidate Interview Story Bank
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
+              <BookOpen className="w-5 sm:w-6 h-5 sm:h-6 text-indigo-400 shrink-0" /> Candidate Interview Story Bank
             </h1>
             <p className="text-xs text-slate-400 mt-1">
               Build a reusable library of STAR project stories (Situation, Task, Action, Result). The AI will recommend your stories during live mock interviews!
@@ -113,9 +113,9 @@ export default function StoriesPage() {
 
           <button
             onClick={() => setShowAddModal(true)}
-            className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors shadow-lg shadow-indigo-600/20 self-start sm:self-auto"
+            className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors shadow-lg shadow-indigo-600/20 self-start sm:self-auto shrink-0 cursor-pointer"
           >
-            <Plus className="w-4 h-4" /> Add Project Story
+            <Plus className="w-4 h-4 shrink-0" /> Add Project Story
           </button>
         </div>
 

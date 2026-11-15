@@ -36,8 +36,14 @@ export default function RegisterPage() {
         setError(errorMessages);
       } else if (err.response?.data?.message) {
         setError(err.response.data.message);
+      } else if (typeof err.response?.data === 'string' && (err.response.data.includes('Internal Server Error') || err.response.status === 500)) {
+        setError('Cannot connect to backend server (500). Please make sure the Laravel API is running on port 8000.');
       } else if (err.message) {
-        setError(err.message);
+        if (err.message.includes('500') || err.message.includes('Network Error')) {
+          setError('Backend service unavailable (500). Please ensure the Laravel backend server is running on port 8000.');
+        } else {
+          setError(err.message);
+        }
       } else {
         setError('Registration failed. Please check form details.');
       }
@@ -130,7 +136,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2.5 rounded-xl transition-colors flex items-center justify-center space-x-2 shadow-lg shadow-indigo-600/25"
+            className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2.5 rounded-xl transition-colors flex items-center justify-center space-x-2 shadow-lg shadow-indigo-600/25 cursor-pointer disabled:opacity-50"
           >
             {submitting ? (
               <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />

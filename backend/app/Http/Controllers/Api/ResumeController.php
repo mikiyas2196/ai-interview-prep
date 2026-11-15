@@ -29,50 +29,59 @@ class ResumeController extends Controller
             'resume' => 'required|file|mimes:pdf,docx,txt|max:10240', // Max 10MB
         ]);
 
-        $file = $request->file('resume');
-        $path = $file->store('resumes', 'public');
-        $realPath = $file->getRealPath();
+        try {
+            $file = $request->file('resume');
+            $path = $file->store('resumes', 'public');
+            $realPath = $file->getRealPath();
 
-        $text = '';
-        $base64Data = null;
-        $mimeType = null;
-        $extension = strtolower($file->getClientOriginalExtension());
+            $text = '';
+            $base64Data = null;
+            $mimeType = null;
+            $extension = strtolower($file->getClientOriginalExtension());
 
-        if ($extension === 'txt') {
-            $text = @file_get_contents($realPath);
-        } else if ($extension === 'docx') {
-            $text = self::extractTextFromDocx($realPath);
-        } else if ($extension === 'pdf') {
-            $text = self::extractTextFromPdf($realPath);
-            $rawBytes = @file_get_contents($realPath);
-            if ($rawBytes) {
-                $base64Data = base64_encode($rawBytes);
-                $mimeType = 'application/pdf';
+            if ($extension === 'txt') {
+                $text = @file_get_contents($realPath);
+            } else if ($extension === 'docx') {
+                $text = self::extractTextFromDocx($realPath);
+            } else if ($extension === 'pdf') {
+                $text = self::extractTextFromPdf($realPath);
+                $rawBytes = @file_get_contents($realPath);
+                if ($rawBytes) {
+                    $base64Data = base64_encode($rawBytes);
+                    $mimeType = 'application/pdf';
+                }
             }
+
+            $text = "Original File Name: " . $file->getClientOriginalName() . "\n\n" . trim((string)$text);
+
+            $resume = $request->user()->resumes()->create([
+                'file_name' => $file->getClientOriginalName(),
+                'file_path' => $path,
+                'file_type' => $extension,
+                'extracted_text' => $text,
+                'status' => 'processing',
+            ]);
+
+            // Call AI Service with text, base64, and mimeType
+            $parsedData = $this->aiService->analyzeCandidate($text, $base64Data, $mimeType);
+
+            $resume->update([
+                'parsed_data' => $parsedData,
+                'status' => 'analyzed',
+            ]);
+
+            return response()->json([
+                'message' => 'Resume uploaded and analyzed successfully',
+                'data' => $resume
+            ], 201);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Resume upload error: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return response()->json([
+                'message' => 'Failed to process resume: ' . $e->getMessage()
+            ], 500);
         }
-
-        $text = "Original File Name: " . $file->getClientOriginalName() . "\n\n" . trim((string)$text);
-
-        $resume = $request->user()->resumes()->create([
-            'file_name' => $file->getClientOriginalName(),
-            'file_path' => $path,
-            'file_type' => $extension,
-            'extracted_text' => $text,
-            'status' => 'processing',
-        ]);
-
-        // Call AI Service with text, base64, and mimeType
-        $parsedData = $this->aiService->analyzeCandidate($text, $base64Data, $mimeType);
-
-        $resume->update([
-            'parsed_data' => $parsedData,
-            'status' => 'analyzed',
-        ]);
-
-        return response()->json([
-            'message' => 'Resume uploaded and analyzed successfully',
-            'data' => $resume
-        ], 201);
     }
 
     public static function extractTextFromDocx(string $filePath): string
@@ -164,6 +173,11 @@ class ResumeController extends Controller
         $location = $data['location'] ?? $data['address'] ?? $data['city'] ?? $user->profile?->location;
         $phone = $data['phone'] ?? $data['phone_number'] ?? $data['contact'] ?? $user->profile?->phone;
 
+        $languages = $data['languages'] ?? $user->profile?->languages ?? ['English'];
+        if (is_string($languages)) {
+            $languages = array_values(array_filter(array_map('trim', explode(',', $languages))));
+        }
+
         $targetRoles = null;
         if (!empty($data['target_roles'])) {
             $targetRoles = is_array($data['target_roles']) ? $data['target_roles'] : array_map('trim', explode(',', $data['target_roles']));
@@ -183,6 +197,7 @@ class ResumeController extends Controller
                 'location' => $location,
                 'phone' => $phone,
                 'target_roles' => $targetRoles,
+                'languages' => $languages,
             ]
         );
 
@@ -298,25 +313,66 @@ class ResumeController extends Controller
             }
         }
 
+        // 6. Populate Certifications
+        $certifications = $data['certifications'] ?? $data['certificate_list'] ?? [];
+        if (!empty($certifications) && is_array($certifications)) {
+            foreach ($certifications as $cert) {
+                if (is_string($cert)) {
+                    $certName = trim($cert);
+                    if (!empty($certName)) {
+                        $user->certifications()->firstOrCreate(
+                            ['name' => $certName],
+                            [
+                                'issuing_organization' => 'Certification Body',
+                                'issue_date' => date('Y-m-d'),
+                            ]
+                        );
+                    }
+                } else if (is_array($cert)) {
+                    $certName = trim($cert['name'] ?? $cert['title'] ?? '');
+                    if (!empty($certName)) {
+                        $user->certifications()->firstOrCreate(
+                            ['name' => $certName],
+                            [
+                                'issuing_organization' => $cert['issuing_organization'] ?? $cert['issuer'] ?? 'Certification Body',
+                                'issue_date' => $cert['issue_date'] ?? date('Y-m-d'),
+                                'credential_id' => $cert['credential_id'] ?? null,
+                                'credential_url' => $cert['credential_url'] ?? null,
+                            ]
+                        );
+                    }
+                }
+            }
+        }
+
         return response()->json([
             'message' => 'Candidate profile populated with extracted CV details successfully!',
-            'user' => $user->load(['profile', 'skills', 'experiences', 'projects', 'educations']),
+            'user' => $user->load(['profile', 'skills', 'experiences', 'projects', 'educations', 'certifications']),
             'parsed_data' => $data
         ]);
     }
 
     public function uploadAndApply(Request $request)
     {
-        $uploadRes = $this->upload($request);
-        if ($uploadRes->getStatusCode() !== 201) {
-            return $uploadRes;
-        }
+        try {
+            $uploadRes = $this->upload($request);
+            if ($uploadRes->getStatusCode() !== 201) {
+                return $uploadRes;
+            }
 
-        $resumeData = json_decode($uploadRes->getContent(), true);
-        if (empty($resumeData['data']['id'])) {
-            return response()->json(['message' => 'Failed to parse resume upload response'], 500);
-        }
+            $resumeData = json_decode($uploadRes->getContent(), true);
+            if (empty($resumeData['data']['id'])) {
+                return response()->json(['message' => 'Failed to parse resume upload response'], 500);
+            }
 
-        return $this->applyToProfile($request, $resumeData['data']['id']);
+            return $this->applyToProfile($request, $resumeData['data']['id']);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Resume uploadAndApply failed: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return response()->json([
+                'message' => 'Failed to process resume: ' . $e->getMessage()
+            ], 500);
+        }
     }
 }

@@ -57,10 +57,10 @@ export default function SettingsPage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6 max-w-4xl">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
-            <Sliders className="w-6 h-6 text-indigo-400" /> {t('settings.title', 'Platform Settings')}
+      <div className="space-y-6 max-w-4xl min-w-0">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
+            <Sliders className="w-5 sm:w-6 h-5 sm:h-6 text-indigo-400 shrink-0" /> {t('settings.title', 'Platform Settings')}
           </h1>
           <p className="text-xs text-slate-400 mt-1">
             {t(
