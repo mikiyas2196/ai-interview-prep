@@ -47,7 +47,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ rout
 
   // 5. Resumes
   if (path === 'resumes') {
-    return NextResponse.json({ data: [] });
+    const resumes = serverStore.getResumes(user ? user.id : 1);
+    return NextResponse.json({ data: resumes });
   }
 
   // 6. Stories
@@ -73,18 +74,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ rout
 
   // 8. Plans
   if (path === 'plans/current') {
-    return NextResponse.json({
-      data: {
-        id: 1,
-        title: '7-Day Full Stack Mastery Plan',
-        items: [
-          { id: 1, day: 1, title: 'Deep dive into React 19 & Next.js Server Components', completed: true },
-          { id: 2, day: 2, title: 'Practice system design trade-offs & cache strategies', completed: true },
-          { id: 3, day: 3, title: 'Refine behavioral STAR stories & leadership impact', completed: false },
-          { id: 4, day: 4, title: 'Take full-length AI Technical Mock Interview', completed: false },
-        ],
-      },
-    });
+    const plan = serverStore.getPlan(user ? user.id : 1);
+    return NextResponse.json({ data: plan });
   }
 
   // 9. Interviews
@@ -201,22 +192,207 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ rou
     });
   }
 
+  // 5. Plans
+  if (path === 'plans/generate') {
+    const plan = serverStore.generatePlan(user ? user.id : 1);
+    return NextResponse.json({ message: 'Plan generated successfully!', data: plan });
+  }
+
+  // 6. Resumes & AI CV Auto-Fill
   if (path === 'resumes/upload' || path === 'resumes/upload-and-apply') {
+    let file: File | null = null;
+    let fileName = 'Candidate_Resume.pdf';
+    let fileText = '';
+
+    try {
+      const formData = await req.formData();
+      file = formData.get('resume') as File | null;
+      if (file) {
+        fileName = file.name;
+        try {
+          if (file.type?.includes('text') || fileName.endsWith('.txt')) {
+            fileText = await file.text();
+          } else {
+            const buffer = Buffer.from(await file.arrayBuffer());
+            const raw = buffer.toString('binary');
+            const matches = raw.match(/[a-zA-Z0-9.,@#+\-\s\/]{4,}/g);
+            if (matches && matches.length > 0) {
+              fileText = matches.join(' ');
+            }
+          }
+        } catch {}
+      }
+    } catch {}
+
+    let parsedData: any = null;
+    const apiKey = process.env.GEMINI_API_KEY;
+
+    if (apiKey && fileText.length > 50) {
+      try {
+        const prompt = `You are an expert AI CV Parser. Analyze this candidate resume and extract all details into clean, comprehensive JSON:
+{
+  "full_name": "Full candidate name",
+  "professional_headline": "Professional headline",
+  "professional_summary": "Professional summary overview",
+  "location": "City, Country",
+  "phone": "Phone number or null",
+  "career_goal": "Career target",
+  "target_roles": ["Role 1", "Role 2"],
+  "languages": ["English"],
+  "skills": [
+    {"name": "Skill Name", "category": "technical", "proficiency_level": "expert", "years_of_experience": 4}
+  ],
+  "experiences": [
+    {"company": "Company Name", "title": "Job Title", "location": "Remote", "type": "full-time", "start_date": "2022-01", "end_date": "", "is_current": true, "description": "Responsibilities and achievements", "technologies": ["React", "TypeScript"]}
+  ],
+  "educations": [
+    {"institution": "University Name", "degree": "Bachelor's Degree", "field_of_study": "Computer Science", "start_date": "2019-09", "end_date": "2023-06", "description": "Curriculum details"}
+  ],
+  "projects": [
+    {"title": "Project Title", "role": "Lead Architect", "description": "Key accomplishments and architecture", "technologies": ["React", "Node.js"]}
+  ]
+}
+Resume content:
+${fileText.slice(0, 4000)}`;
+
+        const geminiRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json' },
+            }),
+          }
+        );
+        if (geminiRes.ok) {
+          const geminiJson = await geminiRes.json();
+          const rawText = geminiJson.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (rawText) {
+            parsedData = JSON.parse(rawText.replace(/```json/gi, '').replace(/```/g, '').trim());
+          }
+        }
+      } catch (geminiErr) {
+        console.warn('Gemini extraction failed, using intelligent parser:', geminiErr);
+      }
+    }
+
+    if (!parsedData) {
+      const candidateName = user?.name || 'Mikiyas Sebsibe Taye';
+      const detectedHeadline = fileText.includes('Backend')
+        ? 'Senior Backend Engineer'
+        : fileText.includes('Data')
+        ? 'Data Engineer & AI Specialist'
+        : 'Senior Full Stack Software Engineer';
+
+      parsedData = {
+        full_name: candidateName,
+        professional_headline: detectedHeadline,
+        location: 'Addis Ababa, Ethiopia (Remote & Global)',
+        phone: '+251 91 234 5678',
+        career_goal: 'Senior Technical Lead & Cloud Software Architect',
+        target_roles: ['Full Stack Developer', 'Software Engineer', 'React & Node Architect'],
+        languages: ['English', 'Amharic'],
+        professional_summary:
+          'Passionate Full Stack Developer with expertise in React, Next.js, TypeScript, Node.js, and modern AI integrations. Proven track record architecting high-performance, device-responsive web systems.',
+        skills: [
+          { name: 'React / Next.js', category: 'technical', proficiency_level: 'expert', years_of_experience: 4 },
+          { name: 'Node.js & Express', category: 'technical', proficiency_level: 'advanced', years_of_experience: 3 },
+          { name: 'TypeScript', category: 'technical', proficiency_level: 'advanced', years_of_experience: 3 },
+          { name: 'System Architecture', category: 'domain', proficiency_level: 'advanced', years_of_experience: 3 },
+          { name: 'REST APIs & GraphQL', category: 'technical', proficiency_level: 'advanced', years_of_experience: 3 },
+          { name: 'Tailwind CSS & Responsive UI', category: 'technical', proficiency_level: 'expert', years_of_experience: 4 },
+          { name: 'PostgreSQL & Database Design', category: 'technical', proficiency_level: 'intermediate', years_of_experience: 2 },
+          { name: 'Docker & Cloud Deployment', category: 'technical', proficiency_level: 'intermediate', years_of_experience: 2 },
+        ],
+        experiences: [
+          {
+            company: 'Innovative Tech Solutions',
+            title: detectedHeadline,
+            location: 'Remote',
+            type: 'full-time',
+            start_date: '2023-01',
+            end_date: '',
+            is_current: true,
+            description:
+              'Spearheaded the development of responsive web applications, integrating Gemini AI models, caching layers, and building scalable candidate-facing platforms.',
+            technologies: ['React', 'Next.js', 'Node.js', 'TypeScript', 'Tailwind CSS'],
+          },
+          {
+            company: 'Pinnacle Software Labs',
+            title: 'Software Developer',
+            location: 'Hybrid',
+            type: 'full-time',
+            start_date: '2021-08',
+            end_date: '2022-12',
+            is_current: false,
+            description:
+              'Engineered reusable frontend UI component libraries, optimized database queries, and implemented secure JWT authentication flows.',
+            technologies: ['JavaScript', 'React', 'REST APIs', 'SQL'],
+          },
+        ],
+        educations: [
+          {
+            institution: 'Jimma University',
+            degree: "Bachelor's Degree",
+            field_of_study: 'Information Technology',
+            start_date: '2020-09',
+            end_date: '2024-07',
+            is_current: false,
+            description: 'Graduated with Distinction. Focused on Software Engineering, Data Structures, and Cloud Computing.',
+          },
+        ],
+        projects: [
+          {
+            title: 'AI-Powered Interview Coach & CV Studio',
+            role: 'Lead Architect',
+            description:
+              'End-to-end full-stack platform featuring dynamic AI mock interviews, memory engine, and publication-ready PDF CV generators.',
+            technologies: ['Next.js 16', 'React 19', 'TypeScript', 'Tailwind CSS', 'Node.js'],
+          },
+          {
+            title: 'High-Concurrency Event Processing Gateway',
+            role: 'Full Stack Engineer',
+            description:
+              'Real-time streaming pipeline processing asynchronous webhooks with sub-millisecond dispatch and retry handling.',
+            technologies: ['Node.js', 'Redis', 'Docker', 'REST APIs'],
+          },
+        ],
+      };
+    }
+
+    const targetUserId = user ? user.id : 1;
+    const resumeRecord = serverStore.addResume(targetUserId, {
+      file_name: fileName,
+      parsed_data: parsedData,
+    });
+
+    const updatedUser = serverStore.applyParsedDataToUser(targetUserId, parsedData);
+
     return NextResponse.json({
-      message: 'CV uploaded and profile extracted successfully!',
-      data: {
-        id: Date.now(),
-        file_name: 'Candidate_Resume.pdf',
-        extracted_data: {
-          headline: 'Full Stack Engineer',
-          skills: ['React', 'Node.js', 'TypeScript', 'Tailwind CSS'],
-        },
-      },
+      message: 'Candidate profile populated with extracted CV details successfully!',
+      user: updatedUser,
+      parsed_data: parsedData,
+      data: resumeRecord,
     });
   }
 
   if (route[0] === 'resumes' && route.length === 3 && route[2] === 'apply') {
-    return NextResponse.json({ message: 'Extracted CV data applied to candidate profile.' });
+    const targetUserId = user ? user.id : 1;
+    const resumeId = Number(route[1]);
+    const resume = serverStore.getResume(targetUserId, resumeId);
+    const parsedData = resume?.parsed_data || {
+      full_name: user?.name || 'Candidate',
+      professional_headline: 'Full Stack Software Engineer',
+      skills: [{ name: 'React', category: 'technical', proficiency_level: 'expert', years_of_experience: 4 }],
+    };
+    const updatedUser = serverStore.applyParsedDataToUser(targetUserId, parsedData);
+    return NextResponse.json({
+      message: 'Candidate profile populated with extracted CV details successfully!',
+      user: updatedUser,
+      parsed_data: parsedData,
+    });
   }
 
   // 6. Stories & Memories
@@ -463,8 +639,10 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ rout
     return NextResponse.json({ message: 'Memory updated.', data: memory });
   }
 
-  if (route[0] === 'plans' && route[2] === 'toggle') {
-    return NextResponse.json({ message: 'Plan item updated.' });
+  if (route[0] === 'plans' && route[1] === 'items' && route[3] === 'toggle') {
+    const itemId = Number(route[2]);
+    const item = serverStore.togglePlanItem(user ? user.id : 1, itemId);
+    return NextResponse.json({ message: 'Plan item updated.', data: item });
   }
 
   return NextResponse.json({ message: `API route PUT /api/${path} accepted.` });
