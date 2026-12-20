@@ -2390,6 +2390,17 @@ app.get('/', (req, res) => {
   return res.json({ name: 'AI Powered CV builder and Interview preparation platform API', status: 'healthy', version: '2.0.0' });
 });
 
+// Keep-alive health check that also pings Supabase to prevent 7-day inactivity pause
+app.get('/healthz', async (req, res) => {
+  try {
+    const { error } = await supabase.from('users').select('id', { count: 'exact', head: true });
+    if (error) throw error;
+    return res.json({ status: 'ok', database: 'connected', timestamp: new Date().toISOString() });
+  } catch (err) {
+    return res.status(500).json({ status: 'error', database: err.message });
+  }
+});
+
 // Start Server
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`\x1b[32m[Node Backend] Server running on http://127.0.0.1:${PORT}\x1b[0m`);
