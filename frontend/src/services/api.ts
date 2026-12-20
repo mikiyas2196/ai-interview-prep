@@ -8,20 +8,29 @@ import axios from 'axios';
  * only runs for browser-originated requests.
  */
 const getBaseUrl = (): string => {
-  if (typeof window !== 'undefined') {
-    // Browser: use the Next.js rewrite proxy path
-    return '/api';
-  }
-  // Server: resolve the full backend URL from the environment variable
-  const envUrl =
+  const envUrl = (
     process.env.NEXT_PUBLIC_API_URL ||
     process.env.NEXT_PUBLIC_API_BASE_URL ||
-    'http://localhost:8000/api';
-  let cleaned = envUrl.trim().replace(/\/+$/, '');
-  if (!cleaned.endsWith('/api')) {
-    cleaned = `${cleaned}/api`;
+    ''
+  ).trim().replace(/\/+$/, '');
+
+  const isRemote =
+    Boolean(envUrl) &&
+    !envUrl.includes('127.0.0.1') &&
+    !envUrl.includes('localhost');
+
+  if (typeof window !== 'undefined') {
+    // In production/Render, call the remote Node.js backend directly if configured
+    if (isRemote) {
+      return envUrl.endsWith('/api') ? envUrl : `${envUrl}/api`;
+    }
+    // In local dev, use the Next.js rewrite proxy path
+    return '/api';
   }
-  return cleaned;
+
+  // Server (SSR/RSC): resolve the full backend URL
+  const fallback = envUrl || 'http://localhost:8000/api';
+  return fallback.endsWith('/api') ? fallback : `${fallback}/api`;
 };
 
 export const API_BASE_URL = getBaseUrl();
