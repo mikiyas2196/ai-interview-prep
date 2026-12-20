@@ -3,7 +3,7 @@
 import React from 'react';
 import { Sparkles, FolderGit2, CheckCircle2 } from 'lucide-react';
 
-export const CreativeGradient: React.FC<{ data: any; accent?: string }> = ({ data }) => {
+export const CreativeGradient: React.FC<{ data: any; accent?: string; isEditable?: boolean }> = ({ data, isEditable }) => {
   const p = data?.personal_info || {};
   const skills = data?.skills || {};
   const experiences = data?.experiences || [];
@@ -15,12 +15,16 @@ export const CreativeGradient: React.FC<{ data: any; accent?: string }> = ({ dat
   return (
     <div
       id="cv-print-root"
-      className="w-[794px] min-w-[794px] max-w-[794px] min-h-[1123px] bg-white text-slate-800 font-sans shadow-2xl rounded-xs print:shadow-none print:max-w-none text-xs box-border overflow-hidden flex flex-col justify-between"
+      contentEditable={isEditable}
+      suppressContentEditableWarning={true}
+      className={`w-[794px] min-w-[794px] max-w-[794px] min-h-[1123px] bg-white text-slate-800 font-sans shadow-2xl rounded-xs print:shadow-none print:max-w-none text-xs box-border overflow-hidden flex flex-col justify-between ${
+        isEditable ? 'outline-3 outline-dashed outline-amber-500 ring-4 ring-amber-500/20 cursor-text' : ''
+      }`}
       style={{ width: '794px', minHeight: '1123px' }}
     >
-      <div>
+      <div className="flex-1 flex flex-col">
         {/* Top Gradient Banner */}
-        <div className="bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 text-white px-7 py-5 box-border">
+        <div className="bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 text-white px-8 py-6 box-border">
           <div className="flex items-center justify-between gap-4">
             <div className="max-w-[460px]">
               <span className="inline-flex items-center text-[9.5px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full mb-1">
@@ -38,7 +42,7 @@ export const CreativeGradient: React.FC<{ data: any; accent?: string }> = ({ dat
           </div>
         </div>
 
-        <div className="px-7 py-4 space-y-3.5 box-border">
+        <div className="px-8 py-6 space-y-5 flex-1 flex flex-col justify-evenly box-border">
           {/* About */}
           {data.summary && (
             <div className="bg-indigo-50/50 p-3 rounded-lg border border-indigo-100">

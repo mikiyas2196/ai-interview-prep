@@ -59,10 +59,10 @@ export default function SettingsPage() {
     <DashboardLayout>
       <div className="space-y-6 max-w-4xl min-w-0">
         <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100 flex items-center gap-2">
-            <Sliders className="w-5 sm:w-6 h-5 sm:h-6 text-indigo-400 shrink-0" /> {t('settings.title', 'Platform Settings')}
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#202024] flex items-center gap-2">
+            <Sliders className="w-5 sm:w-6 h-5 sm:h-6 text-[#F45B3D] shrink-0" /> {t('settings.title', 'Platform Settings')}
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-[#514D4D] mt-1">
             {t(
               'settings.subtitle',
               'Configure AI interview coach behavior, long-term memory permissions, language preferences, and evaluation settings.'
@@ -71,7 +71,7 @@ export default function SettingsPage() {
         </div>
 
         {success && (
-          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs flex items-center gap-2">
+          <div className="p-3 rounded-xl bg-[#DDF3E5]/70 border border-[#86EFAC] text-[#15803D] text-xs flex items-center gap-2">
             <CheckCircle className="w-4 h-4" />
             <span>{t('settings.success', 'Preferences saved successfully!')}</span>
           </div>
@@ -79,17 +79,17 @@ export default function SettingsPage() {
 
         <form onSubmit={handleSaveSettings} className="space-y-6">
           {/* Language Selection Card */}
-          <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
-            <div className="flex items-center space-x-3 text-slate-100 font-bold text-base">
-              <Globe className="w-5 h-5 text-indigo-400" />
+          <div className="bg-white border border-[#EEE9E7] p-6 rounded-2xl space-y-4">
+            <div className="flex items-center space-x-3 text-[#202024] font-bold text-base">
+              <Globe className="w-5 h-5 text-[#F45B3D]" />
               <span>{t('settings.lang.title', 'Language Settings / የቋንቋ ቅንብሮች')}</span>
             </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-[#514D4D] leading-relaxed">
               {t('settings.lang.desc', 'Select your preferred application interface and AI response language.')}
             </p>
 
             <div className="space-y-2">
-              <label className="block text-xs font-semibold text-slate-300">
+              <label className="block text-xs font-semibold text-[#514D4D]">
                 {t('settings.lang.label', 'Preferred Platform & AI Language')}
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -98,15 +98,15 @@ export default function SettingsPage() {
                   onClick={() => handleLanguageChange('en')}
                   className={`p-4 rounded-xl border text-left transition-all flex items-center justify-between ${
                     selectedLanguage === 'en'
-                      ? 'bg-indigo-600/15 border-indigo-500 text-white shadow-md shadow-indigo-600/10'
-                      : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                      ? 'bg-[#FFF0EA] border-[#F45B3D] text-white shadow-md shadow-indigo-600/10'
+                      : 'bg-[#FFF9F5] border-[#EEE9E7] text-[#514D4D] hover:border-[#EEE9E7]'
                   }`}
                 >
                   <div>
                     <div className="font-semibold text-sm">English</div>
-                    <div className="text-xs text-slate-400">Default interface & standard evaluation</div>
+                    <div className="text-xs text-[#514D4D]">Default interface & standard evaluation</div>
                   </div>
-                  {selectedLanguage === 'en' && <CheckCircle className="w-5 h-5 text-indigo-400" />}
+                  {selectedLanguage === 'en' && <CheckCircle className="w-5 h-5 text-[#F45B3D]" />}
                 </button>
 
                 <button
@@ -114,39 +114,39 @@ export default function SettingsPage() {
                   onClick={() => handleLanguageChange('am')}
                   className={`p-4 rounded-xl border text-left transition-all flex items-center justify-between ${
                     selectedLanguage === 'am'
-                      ? 'bg-indigo-600/15 border-indigo-500 text-white shadow-md shadow-indigo-600/10'
-                      : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'
+                      ? 'bg-[#FFF0EA] border-[#F45B3D] text-white shadow-md shadow-indigo-600/10'
+                      : 'bg-[#FFF9F5] border-[#EEE9E7] text-[#514D4D] hover:border-[#EEE9E7]'
                   }`}
                 >
                   <div>
                     <div className="font-semibold text-sm">አማርኛ (Amharic)</div>
-                    <div className="text-xs text-slate-400">የአማርኛ መተግበሪያ እና የኤአይ ምላሾች</div>
+                    <div className="text-xs text-[#514D4D]">የአማርኛ መተግበሪያ እና የኤአይ ምላሾች</div>
                   </div>
-                  {selectedLanguage === 'am' && <CheckCircle className="w-5 h-5 text-indigo-400" />}
+                  {selectedLanguage === 'am' && <CheckCircle className="w-5 h-5 text-[#F45B3D]" />}
                 </button>
               </div>
             </div>
           </div>
 
           {/* AI Memory Control */}
-          <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
-            <div className="flex items-center space-x-3 text-slate-100 font-bold text-base">
-              <Brain className="w-5 h-5 text-indigo-400" />
+          <div className="bg-white border border-[#EEE9E7] p-6 rounded-2xl space-y-4">
+            <div className="flex items-center space-x-3 text-[#202024] font-bold text-base">
+              <Brain className="w-5 h-5 text-[#F45B3D]" />
               <span>{t('settings.memory.title', 'Personalized AI Memory')}</span>
             </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-[#514D4D] leading-relaxed">
               {t(
                 'settings.memory.desc',
                 'When enabled, the platform extracts key strengths, weak technical areas, and communication habits from your mock interviews to personalize future preparation sessions.'
               )}
             </p>
 
-            <div className="flex items-center justify-between p-4 bg-slate-950 border border-slate-800 rounded-xl">
+            <div className="flex items-center justify-between p-4 bg-[#FFF9F5] border border-[#EEE9E7] rounded-xl">
               <div>
-                <div className="font-semibold text-sm text-slate-200">
+                <div className="font-semibold text-sm text-[#202024]">
                   {t('settings.memory.enable_label', 'Enable Long-Term Candidate Memory')}
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-[#514D4D]">
                   {t('settings.memory.enable_sub', 'Allows AI to recall historical performance and target weak areas')}
                 </div>
               </div>
@@ -160,18 +160,18 @@ export default function SettingsPage() {
           </div>
 
           {/* Feedback & Coaching Mode */}
-          <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
-            <div className="flex items-center space-x-3 text-slate-100 font-bold text-base">
-              <Sparkles className="w-5 h-5 text-indigo-400" />
+          <div className="bg-white border border-[#EEE9E7] p-6 rounded-2xl space-y-4">
+            <div className="flex items-center space-x-3 text-[#202024] font-bold text-base">
+              <Sparkles className="w-5 h-5 text-[#F45B3D]" />
               <span>{t('settings.coach.title', 'Interview Coaching Mode')}</span>
             </div>
 
-            <div className="flex items-center justify-between p-4 bg-slate-950 border border-slate-800 rounded-xl">
+            <div className="flex items-center justify-between p-4 bg-[#FFF9F5] border border-[#EEE9E7] rounded-xl">
               <div>
-                <div className="font-semibold text-sm text-slate-200">
+                <div className="font-semibold text-sm text-[#202024]">
                   {t('settings.coach.immediate_label', 'Immediate Answer Feedback')}
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-[#514D4D]">
                   {t('settings.coach.immediate_sub', 'Show breakdown & score after every question in Practice Mode')}
                 </div>
               </div>
@@ -184,13 +184,13 @@ export default function SettingsPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="block text-xs font-semibold text-slate-300">
+              <label className="block text-xs font-semibold text-[#514D4D]">
                 {t('settings.coach.model_label', 'Preferred AI Engine Model')}
               </label>
               <select
                 value={aiModel}
                 onChange={(e) => setAiModel(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-slate-100 text-sm focus:outline-none focus:border-indigo-500"
+                className="w-full bg-[#FFF9F5] border border-[#EEE9E7] rounded-xl px-4 py-2.5 text-[#202024] text-sm focus:outline-none focus:border-[#F45B3D]"
               >
                 <option value="gemini-2.5-flash">Google Gemini 2.5 Flash (Fast & Recommended)</option>
                 <option value="gemini-2.5-pro">Google Gemini 2.5 Pro (Deep Technical Analysis)</option>
@@ -200,17 +200,17 @@ export default function SettingsPage() {
           </div>
 
           {/* Voice Integration Ready */}
-          <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
-            <div className="flex items-center space-x-3 text-slate-100 font-bold text-base">
-              <Volume2 className="w-5 h-5 text-indigo-400" />
+          <div className="bg-white border border-[#EEE9E7] p-6 rounded-2xl space-y-4">
+            <div className="flex items-center space-x-3 text-[#202024] font-bold text-base">
+              <Volume2 className="w-5 h-5 text-[#F45B3D]" />
               <span>{t('settings.voice.title', 'Voice Interview Settings (Future Phase)')}</span>
             </div>
-            <div className="flex items-center justify-between p-4 bg-slate-950 border border-slate-800 rounded-xl opacity-80">
+            <div className="flex items-center justify-between p-4 bg-[#FFF9F5] border border-[#EEE9E7] rounded-xl opacity-80">
               <div>
-                <div className="font-semibold text-sm text-slate-200">
+                <div className="font-semibold text-sm text-[#202024]">
                   {t('settings.voice.enable_label', 'Enable Speech-to-Text Voice Answering')}
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-[#514D4D]">
                   {t('settings.voice.enable_sub', 'Submit mock interview responses using your microphone')}
                 </div>
               </div>
@@ -227,7 +227,7 @@ export default function SettingsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-6 py-2.5 rounded-xl transition-colors flex items-center space-x-2 shadow-lg shadow-indigo-600/20"
+              className="bg-[#F45B3D] hover:bg-[#D9432A] text-white font-medium px-6 py-2.5 rounded-xl transition-colors flex items-center space-x-2 shadow-lg shadow-[0_4px_20px_rgba(244,91,61,0.12)]"
             >
               <Save className="w-4 h-4" />
               <span>{saving ? t('settings.saving', 'Saving...') : t('settings.save', 'Save Settings')}</span>

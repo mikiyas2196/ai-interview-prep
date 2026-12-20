@@ -3,7 +3,7 @@
 import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
 
-export const TechMinimalist: React.FC<{ data: any; accent?: string }> = ({ data }) => {
+export const TechMinimalist: React.FC<{ data: any; accent?: string; isEditable?: boolean }> = ({ data, isEditable }) => {
   const p = data?.personal_info || {};
   const skills = data?.skills || {};
   const experiences = data?.experiences || [];
@@ -15,10 +15,14 @@ export const TechMinimalist: React.FC<{ data: any; accent?: string }> = ({ data 
   return (
     <div
       id="cv-print-root"
-      className="w-[794px] min-w-[794px] max-w-[794px] min-h-[1123px] bg-white text-slate-900 font-sans shadow-2xl rounded-xs print:shadow-none print:max-w-none text-xs p-7 box-border overflow-hidden flex flex-col justify-between"
+      contentEditable={isEditable}
+      suppressContentEditableWarning={true}
+      className={`w-[794px] min-w-[794px] max-w-[794px] min-h-[1123px] bg-white text-slate-900 font-sans shadow-2xl rounded-xs print:shadow-none print:max-w-none text-xs p-7 box-border overflow-hidden flex flex-col justify-between ${
+        isEditable ? 'outline-3 outline-dashed outline-amber-500 ring-4 ring-amber-500/20 cursor-text' : ''
+      }`}
       style={{ width: '794px', minHeight: '1123px' }}
     >
-      <div className="space-y-3.5">
+      <div className="space-y-5 flex-1 flex flex-col justify-evenly">
         {/* Header */}
         <div className="border-b border-slate-300 pb-3">
           <div className="flex items-baseline justify-between gap-3">

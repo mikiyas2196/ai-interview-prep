@@ -14,10 +14,10 @@ out/
 dist/
 *.log
 
-server/uploads/
-server/node_modules/
-server/.env
-server/database.sqlite
+backend/uploads/
+backend/node_modules/
+backend/.env
+backend/database.sqlite
 
 backend/storage/app/public/resumes/
 backend/storage/logs/

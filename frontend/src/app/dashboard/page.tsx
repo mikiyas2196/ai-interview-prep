@@ -58,7 +58,7 @@ export default function DashboardPage() {
     return (
       <DashboardLayout>
         <div className="py-20 flex justify-center">
-          <div className="w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-4 border-[#F45B3D] border-t-transparent rounded-full animate-spin" />
         </div>
       </DashboardLayout>
     );
@@ -76,119 +76,119 @@ export default function DashboardPage() {
     <DashboardLayout>
       <div className="space-y-6 min-w-0">
         {/* Welcome Header */}
-        <div className="bg-gradient-to-r from-indigo-900/60 via-slate-900 to-slate-900 border border-indigo-500/30 p-6 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-xl">
-          <div className="space-y-1">
+        <div className="bg-[#FFE8D5] border border-[#F45B3D]/20 p-6 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-[0_4px_20px_rgba(22,22,24,0.04)]">
+          <div className="space-y-1.5">
             <div className="flex items-center space-x-2">
-              <span className="bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
+              <span className="bg-white text-[#F45B3D] border border-[#EEE9E7] text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
                 CANDIDATE COMMAND CENTER
               </span>
             </div>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-slate-100">
+            <h1 className="text-2xl md:text-3xl font-extrabold text-[#161618]">
               {t('dashboard.welcome', 'Welcome Back')}, {user?.name || 'Candidate'}!
             </h1>
-            <p className="text-xs text-slate-300 max-w-xl">
-              Target Goal: <span className="text-indigo-300 font-semibold">{user?.profile?.career_goal || 'Senior Software Engineer'}</span>
+            <p className="text-xs text-[#514D4D] max-w-xl">
+              Target Goal: <span className="text-[#D9432A] font-semibold">{user?.profile?.career_goal || 'Senior Software Engineer'}</span>
             </p>
           </div>
 
           <div className="flex items-center space-x-3 shrink-0">
             <Link
               href="/mock-interview"
-              className="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-5 py-3 rounded-xl text-xs flex items-center space-x-2 shadow-lg shadow-indigo-600/30 transition-all transform hover:-translate-y-0.5"
+              className="bg-[#161618] hover:bg-[#2b2b30] text-white font-semibold px-5 py-3 rounded-full text-xs flex items-center space-x-2 shadow-[0_4px_20px_rgba(22,22,24,0.12)] transition-all transform hover:-translate-y-0.5"
             >
-              <Video className="w-4 h-4" />
+              <Video className="w-4 h-4 text-[#F45B3D]" />
               <span>{t('dashboard.start_mock', 'Start Mock Interview')}</span>
             </Link>
           </div>
         </div>
 
-        {/* Top Key Metrics Row */}
+        {/* Top Key Metrics Row — Pastel Stat Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Readiness Gauge Card */}
-          <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-2 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-xs text-slate-400">
+          {/* Readiness Gauge Card - Pastel Mint */}
+          <div className="bg-[#DDF3E5] border border-[#EEE9E7] p-5 rounded-2xl space-y-2 flex flex-col justify-between shadow-[0_4px_20px_rgba(22,22,24,0.04)]">
+            <div className="flex items-center justify-between text-xs text-[#202024]">
               <span className="font-semibold uppercase tracking-wider text-[10px]">{t('dashboard.readiness_score', 'Interview Readiness Score')}</span>
-              <TrendingUp className="w-4 h-4 text-emerald-400" />
+              <TrendingUp className="w-4 h-4 text-[#15803D]" />
             </div>
             <div className="flex items-baseline space-x-2">
-              <span className="text-3xl font-extrabold text-indigo-400">{readiness}%</span>
-              <span className={`text-[11px] font-medium ${hasTakenInterviews ? 'text-emerald-400' : 'text-slate-400'}`}>
+              <span className="text-3xl font-extrabold text-[#161618]">{readiness}%</span>
+              <span className={`text-[11px] font-semibold ${hasTakenInterviews ? 'text-[#15803D]' : 'text-[#514D4D]'}`}>
                 {hasTakenInterviews ? (readiness >= 75 ? 'Ready for Mock' : 'Building Skills') : 'Not Started'}
               </span>
             </div>
-            <div className="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-800">
+            <div className="w-full bg-white/80 h-2 rounded-full overflow-hidden border border-[#EEE9E7]">
               <div
-                className="bg-gradient-to-r from-indigo-500 to-emerald-400 h-full transition-all duration-500"
+                className="bg-[#F45B3D] h-full transition-all duration-500 rounded-full"
                 style={{ width: `${readiness}%` }}
               />
             </div>
           </div>
 
-          {/* Average Score */}
-          <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-2 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-xs text-slate-400">
+          {/* Average Score - Pastel Peach */}
+          <div className="bg-[#FFE8D5] border border-[#EEE9E7] p-5 rounded-2xl space-y-2 flex flex-col justify-between shadow-[0_4px_20px_rgba(22,22,24,0.04)]">
+            <div className="flex items-center justify-between text-xs text-[#202024]">
               <span className="font-semibold uppercase tracking-wider text-[10px]">Average Evaluation Score</span>
-              <Award className="w-4 h-4 text-indigo-400" />
+              <Award className="w-4 h-4 text-[#F45B3D]" />
             </div>
-            <div className="text-3xl font-extrabold text-slate-100">
-              {averageScore} <span className="text-xs text-slate-500 font-normal">/ 10.0</span>
+            <div className="text-3xl font-extrabold text-[#161618]">
+              {averageScore} <span className="text-xs text-[#514D4D] font-normal">/ 10.0</span>
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-[#514D4D]">
               {hasTakenInterviews ? `Across ${completedSessions} completed mock sessions` : 'No completed mock sessions yet'}
             </p>
           </div>
 
-          {/* Total Questions Answered */}
-          <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-2 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-xs text-slate-400">
+          {/* Total Questions Answered - Pastel Sky Blue */}
+          <div className="bg-[#DFEBFA] border border-[#EEE9E7] p-5 rounded-2xl space-y-2 flex flex-col justify-between shadow-[0_4px_20px_rgba(22,22,24,0.04)]">
+            <div className="flex items-center justify-between text-xs text-[#202024]">
               <span className="font-semibold uppercase tracking-wider text-[10px]">Questions Answered</span>
-              <PlayCircle className="w-4 h-4 text-sky-400" />
+              <PlayCircle className="w-4 h-4 text-[#2563EB]" />
             </div>
-            <div className="text-3xl font-extrabold text-slate-100">
+            <div className="text-3xl font-extrabold text-[#161618]">
               {totalQuestions}
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-[#514D4D]">
               {hasTakenInterviews ? 'Technical & behavioral responses' : 'No responses submitted yet'}
             </p>
           </div>
 
-          {/* Active Memories */}
-          <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-2 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-xs text-slate-400">
+          {/* Active Memories - Pastel Lavender */}
+          <div className="bg-[#F1DDF5] border border-[#EEE9E7] p-5 rounded-2xl space-y-2 flex flex-col justify-between shadow-[0_4px_20px_rgba(22,22,24,0.04)]">
+            <div className="flex items-center justify-between text-xs text-[#202024]">
               <span className="font-semibold uppercase tracking-wider text-[10px]">AI Memories Stored</span>
-              <Brain className="w-4 h-4 text-purple-400" />
+              <Brain className="w-4 h-4 text-[#7E22CE]" />
             </div>
-            <div className="text-3xl font-extrabold text-purple-400">
+            <div className="text-3xl font-extrabold text-[#161618]">
               {overview?.memory_insights?.recent_memories?.length || 0}
             </div>
-            <p className="text-[11px] text-slate-400">Influencing future interview personalization</p>
+            <p className="text-[11px] text-[#514D4D]">Influencing future interview personalization</p>
           </div>
         </div>
 
         {/* Middle Section: Target Job & Performance Radar Chart */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Target Job Status Card */}
-          <div className="lg:col-span-1 bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4 flex flex-col justify-between">
+          <div className="lg:col-span-1 bg-white border border-[#EEE9E7] p-6 rounded-2xl space-y-4 flex flex-col justify-between">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
+                <span className="bg-[#FFF0EA] text-[#F45B3D] border border-[#FFE8D5] text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
                   ACTIVE TARGET JOB
                 </span>
-                <Link href="/jobs" className="text-xs text-slate-400 hover:text-slate-200">
+                <Link href="/jobs" className="text-xs text-[#514D4D] hover:text-[#202024]">
                   Manage Jobs
                 </Link>
               </div>
 
               {overview?.target_job ? (
                 <div className="space-y-2">
-                  <h3 className="font-bold text-slate-100 text-lg">{overview.target_job.job_title}</h3>
-                  <p className="text-xs text-slate-400">{overview.target_job.company || 'Target Company'} • {overview.target_job.location || 'Remote'}</p>
+                  <h3 className="font-bold text-[#202024] text-lg">{overview.target_job.job_title}</h3>
+                  <p className="text-xs text-[#514D4D]">{overview.target_job.company || 'Target Company'} • {overview.target_job.location || 'Remote'}</p>
 
                   <div className="pt-2 space-y-1">
-                    <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Required Skills:</span>
+                    <span className="text-[11px] font-semibold text-[#514D4D] uppercase tracking-wider">Required Skills:</span>
                     <div className="flex flex-wrap gap-1.5">
                       {overview.target_job.requirements?.required_skills?.slice(0, 4).map((s: string, i: number) => (
-                        <span key={i} className="bg-slate-800 text-slate-300 text-xs px-2.5 py-0.5 rounded-lg border border-slate-700">
+                        <span key={i} className="bg-[#FFE8D5] text-[#514D4D] text-xs px-2.5 py-0.5 rounded-lg border border-[#EEE9E7]">
                           {s}
                         </span>
                       ))}
@@ -196,10 +196,10 @@ export default function DashboardPage() {
                   </div>
                 </div>
               ) : (
-                <div className="text-center py-6 space-y-2 text-slate-500 text-xs">
-                  <Briefcase className="w-8 h-8 mx-auto opacity-40 text-slate-400" />
+                <div className="text-center py-6 space-y-2 text-[#777477] text-xs">
+                  <Briefcase className="w-8 h-8 mx-auto opacity-40 text-[#514D4D]" />
                   <p>No target job vacancy set. Add a job description to calculate skill gaps.</p>
-                  <Link href="/jobs" className="text-indigo-400 font-semibold inline-block pt-1">
+                  <Link href="/jobs" className="text-[#F45B3D] font-semibold inline-block pt-1">
                     + Add Target Job
                   </Link>
                 </div>
@@ -209,7 +209,7 @@ export default function DashboardPage() {
             {overview?.target_job && (
               <Link
                 href={`/jobs/${overview.target_job.id}`}
-                className="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center space-x-1.5 transition-colors"
+                className="w-full bg-[#FFE8D5] hover:bg-[#FBEFEB] text-[#202024] border border-[#EEE9E7] py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center space-x-1.5 transition-colors"
               >
                 <span>View Job Skill Gap</span>
                 <ArrowUpRight className="w-4 h-4" />
@@ -218,16 +218,16 @@ export default function DashboardPage() {
           </div>
 
           {/* Performance Category Chart */}
-          <div className="lg:col-span-2 bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
+          <div className="lg:col-span-2 bg-white border border-[#EEE9E7] p-6 rounded-2xl space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-bold text-slate-100 text-base">Category Performance Breakdown</h3>
-                <p className="text-xs text-slate-400">Score distribution across key interview dimensions</p>
+                <h3 className="font-bold text-[#202024] text-base">Category Performance Breakdown</h3>
+                <p className="text-xs text-[#514D4D]">Score distribution across key interview dimensions</p>
               </div>
               <span className={`text-xs font-semibold px-2.5 py-1 rounded-lg border ${
                 hasTakenInterviews
-                  ? 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20'
-                  : 'text-slate-400 bg-slate-800 border-slate-700'
+                  ? 'text-[#F45B3D] bg-[#FFF0EA] border-[#FFE8D5]'
+                  : 'text-[#514D4D] bg-[#FFE8D5] border-[#EEE9E7]'
               }`}>
                 {hasTakenInterviews ? 'AI Coaching Evaluation' : 'Awaiting First Interview'}
               </span>
@@ -252,19 +252,19 @@ export default function DashboardPage() {
                 </ResponsiveContainer>
               </div>
             ) : (
-              <div className="h-48 w-full flex flex-col items-center justify-center text-center p-6 bg-slate-950/50 rounded-xl border border-slate-800/80 space-y-3">
-                <div className="w-10 h-10 rounded-full bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+              <div className="h-48 w-full flex flex-col items-center justify-center text-center p-6 bg-[#FFF9F5] rounded-xl border border-[#EEE9E7] space-y-3">
+                <div className="w-10 h-10 rounded-full bg-[#FFF0EA] border border-[#FFE8D5] flex items-center justify-center text-[#F45B3D]">
                   <PlayCircle className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-semibold text-slate-200">No interview questions answered yet</h4>
-                  <p className="text-xs text-slate-400 max-w-md mt-1">
+                  <h4 className="text-sm font-semibold text-[#202024]">No interview questions answered yet</h4>
+                  <p className="text-xs text-[#514D4D] max-w-md mt-1">
                     Take your first AI mock interview to generate real performance scores for Technical, Behavioral STAR, Communication, and Problem Solving.
                   </p>
                 </div>
                 <Link
                   href="/mock-interview"
-                  className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all shadow-md shadow-indigo-600/20 flex items-center space-x-1.5 cursor-pointer"
+                  className="bg-[#F45B3D] hover:bg-[#D9432A] text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all shadow-md shadow-[0_4px_20px_rgba(244,91,61,0.12)] flex items-center space-x-1.5 cursor-pointer"
                 >
                   <Video className="w-3.5 h-3.5" />
                   <span>Start First Mock Interview</span>
@@ -280,76 +280,97 @@ export default function DashboardPage() {
         {/* Bottom Section: AI Memory Insights & Recent Mock Sessions */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* AI Memory Insights */}
-          <div className="lg:col-span-1 bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
+          <div className="lg:col-span-1 bg-white border border-[#EEE9E7] p-6 rounded-2xl space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-100 text-base flex items-center gap-2">
-                <Brain className="w-5 h-5 text-indigo-400" /> AI Memory Insights
+              <h3 className="font-bold text-[#202024] text-base flex items-center gap-2">
+                <Brain className="w-5 h-5 text-[#F45B3D]" /> AI Memory Insights
               </h3>
-              <Link href="/memories" className="text-xs text-slate-400 hover:text-slate-200">
+              <Link href="/memories" className="text-xs text-[#514D4D] hover:text-[#202024]">
                 {t('nav.settings', 'Settings')}
               </Link>
             </div>
 
             <div className="space-y-3 text-xs">
               <div>
-                <span className="font-semibold text-emerald-400 block mb-1 flex items-center gap-1">
+                <span className="font-semibold text-[#15803D] block mb-1 flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5" /> Strengths
                 </span>
                 <div className="flex flex-wrap gap-1">
                   {overview?.memory_insights?.strengths?.map((s: string, i: number) => (
-                    <span key={i} className="bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 px-2 py-0.5 rounded text-[11px]">
+                    <span key={i} className="bg-[#DDF3E5]/70 text-[#15803D] border border-[#86EFAC] px-2 py-0.5 rounded text-[11px]">
                       {s}
                     </span>
-                  )) || <span className="text-slate-500 italic">No strengths recorded.</span>}
+                  )) || <span className="text-[#777477] italic">No strengths recorded.</span>}
                 </div>
               </div>
 
               <div>
-                <span className="font-semibold text-amber-400 block mb-1 flex items-center gap-1">
+                <span className="font-semibold text-[#C2410C] block mb-1 flex items-center gap-1">
                   <AlertTriangle className="w-3.5 h-3.5" /> {t('dashboard.weaknesses', 'Target Focus Areas')}
                 </span>
                 <div className="flex flex-wrap gap-1">
                   {overview?.memory_insights?.weaknesses?.map((w: string, i: number) => (
-                    <span key={i} className="bg-amber-500/10 text-amber-300 border border-amber-500/20 px-2 py-0.5 rounded text-[11px]">
+                    <span key={i} className="bg-[#FFF0EA] text-[#C2410C] border border-[#FED7AA] px-2 py-0.5 rounded text-[11px]">
                       {w}
                     </span>
-                  )) || <span className="text-slate-500 italic">No weaknesses recorded.</span>}
+                  )) || <span className="text-[#777477] italic">No weaknesses recorded.</span>}
                 </div>
               </div>
             </div>
           </div>
 
           {/* Recent Mock Sessions */}
-          <div className="lg:col-span-2 bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
+          <div className="lg:col-span-2 bg-white border border-[#EEE9E7] p-6 rounded-2xl space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-100 text-base">{t('dashboard.recent_sessions', 'Recent Sessions')}</h3>
-              <Link href="/practice" className="text-xs text-indigo-400 font-semibold hover:text-indigo-300">
+              <h3 className="font-bold text-[#202024] text-base">{t('dashboard.recent_sessions', 'Recent Sessions')}</h3>
+              <Link href="/practice" className="text-xs text-[#F45B3D] font-semibold hover:text-[#D9432A]">
                 {t('dashboard.practice_now', 'Practice Now')} →
               </Link>
             </div>
 
             {overview?.recent_sessions?.length === 0 ? (
-              <p className="text-xs text-slate-500 italic py-4">No recent sessions found. Click Start Session to practice.</p>
+              <p className="text-xs text-[#777477] italic py-4">No recent sessions found. Click Start Session to practice.</p>
             ) : (
               <div className="space-y-2">
-                {overview?.recent_sessions?.map((session: any) => (
-                  <Link
-                    key={session.id}
-                    href={`/interviews/${session.id}/report`}
-                    className="p-3.5 bg-slate-950 border border-slate-800 hover:border-slate-700 rounded-xl flex items-center justify-between text-xs transition-colors block"
-                  >
-                    <div>
-                      <div className="font-bold text-slate-200">{session.title}</div>
-                      <div className="text-slate-400 text-[11px] capitalize">{session.mode} Mode • {session.category}</div>
-                    </div>
-                    <div className="flex items-center space-x-3">
-                      <span className="bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 px-2.5 py-0.5 rounded-full font-bold">
-                        Score: {session.overall_score || 7.5}
-                      </span>
-                      <ChevronRight className="w-4 h-4 text-slate-500" />
-                    </div>
-                  </Link>
-                ))}
+                {overview?.recent_sessions?.map((session: any) => {
+                  const isCompleted = session.status === 'completed' && session.overall_score != null;
+                  const answeredCount = session.answered_questions ?? 0;
+                  const totalQuestions = session.total_questions ?? 10;
+                  const targetHref = isCompleted
+                    ? `/interviews/${session.id}/report`
+                    : `/mock-interview?session_id=${session.id}`;
+
+                  return (
+                    <Link
+                      key={session.id}
+                      href={targetHref}
+                      className="p-3.5 bg-[#FFF9F5] border border-[#EEE9E7] hover:border-[#EEE9E7] rounded-xl flex items-center justify-between text-xs transition-colors block"
+                    >
+                      <div>
+                        <div className="font-bold text-[#202024]">{session.title}</div>
+                        <div className="text-[#514D4D] text-[11px] capitalize">
+                          {session.mode} Mode • {session.category}
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-3">
+                        {isCompleted ? (
+                          <span className="bg-[#DDF3E5]/70 text-[#15803D] border border-[#86EFAC] px-2.5 py-0.5 rounded-full font-bold text-[11px]">
+                            Score: {(session.overall_score > 10 ? session.overall_score / 10 : session.overall_score).toFixed(1)}
+                          </span>
+                        ) : answeredCount > 0 ? (
+                          <span className="bg-[#FFF0EA] text-[#C2410C] border border-[#FED7AA] px-2.5 py-0.5 rounded-full font-medium text-[11px]">
+                            In Progress ({answeredCount}/{totalQuestions})
+                          </span>
+                        ) : (
+                          <span className="bg-[#FFE8D5] text-[#514D4D] border border-[#EEE9E7] px-2.5 py-0.5 rounded-full font-medium text-[11px]">
+                            Not Started (0/{totalQuestions})
+                          </span>
+                        )}
+                        <ChevronRight className="w-4 h-4 text-[#777477]" />
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </div>

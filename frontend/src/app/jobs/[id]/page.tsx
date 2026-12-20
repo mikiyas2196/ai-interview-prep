@@ -64,7 +64,7 @@ export default function JobDetailPage() {
     return (
       <DashboardLayout>
         <div className="py-20 flex justify-center">
-          <div className="w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-4 border-[#F45B3D] border-t-transparent rounded-full animate-spin" />
         </div>
       </DashboardLayout>
     );
@@ -74,8 +74,8 @@ export default function JobDetailPage() {
     return (
       <DashboardLayout>
         <div className="text-center py-12">
-          <p className="text-slate-400">Job vacancy not found.</p>
-          <Link href="/jobs" className="text-indigo-400 font-semibold text-xs mt-2 inline-block">
+          <p className="text-[#514D4D]">Job vacancy not found.</p>
+          <Link href="/jobs" className="text-[#F45B3D] font-semibold text-xs mt-2 inline-block">
             ← Return to Jobs
           </Link>
         </div>
@@ -87,20 +87,20 @@ export default function JobDetailPage() {
     <DashboardLayout>
       <div className="space-y-6">
         {/* Back Link */}
-        <Link href="/jobs" className="text-xs text-slate-400 hover:text-slate-200 inline-flex items-center gap-1.5 transition-colors">
+        <Link href="/jobs" className="text-xs text-[#514D4D] hover:text-[#202024] inline-flex items-center gap-1.5 transition-colors">
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Target Jobs
         </Link>
 
         {/* Job Header Banner */}
-        <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="bg-white border border-[#EEE9E7] p-6 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1 min-w-0">
-            <span className="bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
+            <span className="bg-[#FFF0EA] text-[#F45B3D] border border-[#FFE8D5] text-xs px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
               {job.company || 'Target Job'}
             </span>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100 mt-1">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#202024] mt-1">
               {job.job_title}
             </h1>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#514D4D]">
               {job.location || 'Remote'} • Experience Level: {job.experience_level || 'Mid-Level'}
             </p>
           </div>
@@ -109,14 +109,14 @@ export default function JobDetailPage() {
             <button
               onClick={handleReanalyze}
               disabled={reanalyzing}
-              className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer"
+              className="bg-[#FFE8D5] hover:bg-[#FBEFEB] text-[#202024] border border-[#EEE9E7] px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${reanalyzing ? 'animate-spin' : ''}`} />
               <span>{reanalyzing ? 'Analyzing...' : 'Re-Analyze AI'}</span>
             </button>
             <Link
               href={`/practice?job_id=${job.id}`}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors shadow-lg shadow-indigo-600/20"
+              className="bg-[#F45B3D] hover:bg-[#D9432A] text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-colors shadow-lg shadow-[0_4px_20px_rgba(244,91,61,0.12)]"
             >
               <PlayCircle className="w-4 h-4" /> Start Targeted Practice
             </Link>
@@ -125,63 +125,63 @@ export default function JobDetailPage() {
 
         {/* Skill Gap Analysis Box */}
         {skillGap && (
-          <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
+          <div className="bg-white border border-[#EEE9E7] p-6 rounded-2xl space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center space-x-3 min-w-0">
-                <div className="p-2.5 bg-indigo-600/20 text-indigo-400 rounded-xl shrink-0">
+                <div className="p-2.5 bg-[#FFF0EA] text-[#F45B3D] rounded-xl shrink-0">
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-bold text-slate-100 text-base">Candidate Skill Gap Analysis</h3>
-                  <p className="text-xs text-slate-400">Cross-referencing your candidate profile skills against required vacancy skills</p>
+                  <h3 className="font-bold text-[#202024] text-base">Candidate Skill Gap Analysis</h3>
+                  <p className="text-xs text-[#514D4D]">Cross-referencing your candidate profile skills against required vacancy skills</p>
                 </div>
               </div>
 
               <div className="text-left sm:text-right shrink-0">
-                <div className="text-2xl font-extrabold text-indigo-400">{skillGap.match_percentage}%</div>
-                <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Requirements Match</div>
+                <div className="text-2xl font-extrabold text-[#F45B3D]">{skillGap.match_percentage}%</div>
+                <div className="text-[10px] uppercase font-bold text-[#514D4D] tracking-wider">Requirements Match</div>
               </div>
             </div>
 
             {/* Progress Bar */}
-            <div className="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden border border-slate-800">
+            <div className="w-full bg-[#FFF9F5] h-2.5 rounded-full overflow-hidden border border-[#EEE9E7]">
               <div
-                className="bg-gradient-to-r from-indigo-500 to-emerald-400 h-full transition-all duration-500"
+                className="bg-[#F45B3D] h-full transition-all duration-500 rounded-full"
                 style={{ width: `${skillGap.match_percentage}%` }}
               />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
               {/* Matching Skills */}
-              <div className="bg-slate-950 border border-slate-800 p-4 rounded-xl space-y-2">
-                <div className="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
+              <div className="bg-[#FFF9F5] border border-[#EEE9E7] p-4 rounded-xl space-y-2">
+                <div className="text-xs font-semibold text-[#15803D] flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4" /> Matching Skills ({skillGap.matching_skills.length})
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {skillGap.matching_skills.map((skill, i) => (
-                    <span key={i} className="bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 text-xs px-2.5 py-1 rounded-lg">
+                    <span key={i} className="bg-[#DDF3E5]/70 text-[#15803D] border border-[#86EFAC] text-xs px-2.5 py-1 rounded-lg">
                       ✓ {skill}
                     </span>
                   ))}
                   {skillGap.matching_skills.length === 0 && (
-                    <span className="text-xs text-slate-500 italic">No matching skills identified yet.</span>
+                    <span className="text-xs text-[#777477] italic">No matching skills identified yet.</span>
                   )}
                 </div>
               </div>
 
               {/* Missing / Gap Skills */}
-              <div className="bg-slate-950 border border-slate-800 p-4 rounded-xl space-y-2">
-                <div className="text-xs font-semibold text-amber-400 flex items-center gap-1.5">
+              <div className="bg-[#FFF9F5] border border-[#EEE9E7] p-4 rounded-xl space-y-2">
+                <div className="text-xs font-semibold text-[#C2410C] flex items-center gap-1.5">
                   <AlertTriangle className="w-4 h-4" /> Preparation Gaps ({skillGap.missing_skills.length})
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {skillGap.missing_skills.map((skill, i) => (
-                    <span key={i} className="bg-amber-500/10 text-amber-300 border border-amber-500/20 text-xs px-2.5 py-1 rounded-lg">
+                    <span key={i} className="bg-[#FFF0EA] text-[#C2410C] border border-[#FED7AA] text-xs px-2.5 py-1 rounded-lg">
                       ! {skill}
                     </span>
                   ))}
                   {skillGap.missing_skills.length === 0 && (
-                    <span className="text-xs text-emerald-400 font-medium">100% of required vacancy skills matched!</span>
+                    <span className="text-xs text-[#15803D] font-medium">100% of required vacancy skills matched!</span>
                   )}
                 </div>
               </div>
@@ -192,16 +192,16 @@ export default function JobDetailPage() {
         {/* Extracted AI Requirements Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Required Skills & Technical Stack */}
-          <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
-            <h3 className="font-bold text-slate-100 text-sm uppercase tracking-wider flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-indigo-400" /> Technical Requirements
+          <div className="bg-white border border-[#EEE9E7] p-6 rounded-2xl space-y-4">
+            <h3 className="font-bold text-[#202024] text-sm uppercase tracking-wider flex items-center gap-2">
+              <Cpu className="w-4 h-4 text-[#F45B3D]" /> Technical Requirements
             </h3>
             <div className="space-y-3 text-xs">
               <div>
-                <span className="text-slate-400 block mb-1 font-semibold">Core Required Skills:</span>
+                <span className="text-[#514D4D] block mb-1 font-semibold">Core Required Skills:</span>
                 <div className="flex flex-wrap gap-1.5">
                   {job.requirements?.required_skills?.map((s, i) => (
-                    <span key={i} className="bg-slate-800 text-slate-200 px-2.5 py-1 rounded-lg border border-slate-700">
+                    <span key={i} className="bg-[#FFE8D5] text-[#202024] px-2.5 py-1 rounded-lg border border-[#EEE9E7]">
                       {s}
                     </span>
                   ))}
@@ -210,10 +210,10 @@ export default function JobDetailPage() {
 
               {job.requirements?.preferred_skills && job.requirements.preferred_skills.length > 0 && (
                 <div>
-                  <span className="text-slate-400 block mb-1 font-semibold">Preferred Skills:</span>
+                  <span className="text-[#514D4D] block mb-1 font-semibold">Preferred Skills:</span>
                   <div className="flex flex-wrap gap-1.5">
                     {job.requirements.preferred_skills.map((s, i) => (
-                      <span key={i} className="bg-slate-950 text-slate-400 px-2.5 py-1 rounded-lg border border-slate-800">
+                      <span key={i} className="bg-[#FFF9F5] text-[#514D4D] px-2.5 py-1 rounded-lg border border-[#EEE9E7]">
                         {s}
                       </span>
                     ))}
@@ -224,16 +224,16 @@ export default function JobDetailPage() {
           </div>
 
           {/* Key Interview Topics & Soft Skills */}
-          <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
-            <h3 className="font-bold text-slate-100 text-sm uppercase tracking-wider flex items-center gap-2">
-              <Layers className="w-4 h-4 text-indigo-400" /> Interview Topics & Responsibilities
+          <div className="bg-white border border-[#EEE9E7] p-6 rounded-2xl space-y-4">
+            <h3 className="font-bold text-[#202024] text-sm uppercase tracking-wider flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#F45B3D]" /> Interview Topics & Responsibilities
             </h3>
             <div className="space-y-3 text-xs">
               <div>
-                <span className="text-slate-400 block mb-1 font-semibold">Key Topics to Practice:</span>
+                <span className="text-[#514D4D] block mb-1 font-semibold">Key Topics to Practice:</span>
                 <div className="flex flex-wrap gap-1.5">
                   {job.requirements?.key_topics?.map((t, i) => (
-                    <span key={i} className="bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 px-2.5 py-1 rounded-lg font-medium">
+                    <span key={i} className="bg-[#FFF0EA] text-[#D9432A] border border-[#FFE8D5] px-2.5 py-1 rounded-lg font-medium">
                       {t}
                     </span>
                   ))}
@@ -241,8 +241,8 @@ export default function JobDetailPage() {
               </div>
 
               <div>
-                <span className="text-slate-400 block mb-1 font-semibold">Core Responsibilities:</span>
-                <ul className="list-disc list-inside space-y-1 text-slate-300">
+                <span className="text-[#514D4D] block mb-1 font-semibold">Core Responsibilities:</span>
+                <ul className="list-disc list-inside space-y-1 text-[#514D4D]">
                   {job.requirements?.responsibilities?.map((r, i) => (
                     <li key={i}>{r}</li>
                   ))}

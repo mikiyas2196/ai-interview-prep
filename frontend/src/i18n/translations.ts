@@ -15,7 +15,8 @@ export const translations: Record<Language, Record<string, string>> = {
     'nav.platform_navigation': 'Platform Navigation',
 
     // Header & Navbar
-    'header.title': 'AI Interview Coach',
+    'header.title': 'AI Powered CV builder and Interview preparation platform',
+    'header.short_title': 'AI CV & Interview Platform',
     'header.memory_active': 'Memory Active',
     'header.subtitle': 'Personalized Preparation Engine',
     'header.sign_in': 'Sign In',
@@ -90,7 +91,8 @@ export const translations: Record<Language, Record<string, string>> = {
     'nav.platform_navigation': 'የመድረክ መላኪያ',
 
     // Header & Navbar
-    'header.title': 'የኤአይ ቃለ መጠይቅ አሠልጣኝ',
+    'header.title': 'የኤአይ ሲቪ ሰሪ እና የቃለ-መጠይቅ ዝግጅት መድረክ',
+    'header.short_title': 'የኤአይ ሲቪ እና ቃለ-መጠይቅ',
     'header.memory_active': 'ማህደረ ትውስታ ንቁ ነው',
     'header.subtitle': 'ግላዊ የቃለ መጠይቅ ዝግጅት ሞተር',
     'header.sign_in': 'ግባ',

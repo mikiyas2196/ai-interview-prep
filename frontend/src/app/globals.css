@@ -1,40 +1,110 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-primary: #FBEFEB;
+  --bg-secondary: #FFF9F5;
+  --surface-white: #FFFFFF;
+  --ink-dark: #161618;
+  --ink-heading: #202024;
+  --ink-body: #514D4D;
+  --ink-muted: #777477;
+
+  --accent: #F45B3D;
+  --accent-hover: #D9432A;
+  --accent-light: #FFF0EA;
+
+  --pastel-peach: #FFE8D5;
+  --pastel-mint: #DDF3E5;
+  --pastel-lavender: #F1DDF5;
+  --pastel-sky: #DFEBFA;
+
+  --border-subtle: #EEE9E7;
+  --shadow-subtle: 0 4px 20px rgba(22, 22, 24, 0.04);
+
+  --background: var(--bg-primary);
+  --foreground: var(--ink-heading);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-background: var(--bg-primary);
+  --color-foreground: var(--ink-heading);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-peach-bg: var(--bg-primary);
+  --color-cream-bg: var(--bg-secondary);
+  --color-surface: var(--surface-white);
+  --color-charcoal: var(--ink-dark);
+  --color-heading: var(--ink-heading);
+  --color-body: var(--ink-body);
+  --color-muted: var(--ink-muted);
+
+  --color-coral: var(--accent);
+  --color-coral-hover: var(--accent-hover);
+  --color-coral-light: var(--accent-light);
+
+  --color-pastel-peach: var(--pastel-peach);
+  --color-pastel-mint: var(--pastel-mint);
+  --color-pastel-lavender: var(--pastel-lavender);
+  --color-pastel-sky: var(--pastel-sky);
+
+  --color-subtle-border: var(--border-subtle);
+
+  --font-sans: var(--font-plus-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-inter: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 html,
 body {
   max-width: 100vw;
   overflow-x: hidden;
+  background-color: var(--bg-primary);
+  color: var(--ink-heading);
+  font-family: var(--font-sans);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Centralized Button & Surface Utilities */
+.btn-primary {
+  background-color: var(--ink-dark);
+  color: #ffffff;
+  border-radius: 9999px;
+  font-weight: 600;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+.btn-primary:hover:not(:disabled) {
+  background-color: #2b2b30;
 }
 
-/* Custom sleek scrollbar for horizontal containers */
+.btn-secondary {
+  background-color: var(--pastel-peach);
+  color: var(--ink-heading);
+  border-radius: 9999px;
+  font-weight: 600;
+  transition: background-color 150ms ease;
+}
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-primary);
+}
+
+.btn-accent {
+  background-color: var(--accent);
+  color: #ffffff;
+  border-radius: 9999px;
+  font-weight: 600;
+  transition: background-color 150ms ease;
+}
+.btn-accent:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.saas-card {
+  background-color: var(--surface-white);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-subtle);
+}
+
+/* Custom sleek scrollbar */
 .scrollbar-thin {
   scrollbar-width: thin;
-  scrollbar-color: #334155 transparent;
+  scrollbar-color: #d6cfc9 transparent;
 }
 
 .scrollbar-thin::-webkit-scrollbar {
@@ -47,10 +117,10 @@ body {
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #d6cfc9;
   border-radius: 9999px;
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: #b8aea6;
 }

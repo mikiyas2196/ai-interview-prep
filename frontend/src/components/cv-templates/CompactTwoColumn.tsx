@@ -3,7 +3,7 @@
 import React from 'react';
 import { Mail, Phone, MapPin, Globe } from 'lucide-react';
 
-export const CompactTwoColumn: React.FC<{ data: any; accent?: string }> = ({ data }) => {
+export const CompactTwoColumn: React.FC<{ data: any; accent?: string; isEditable?: boolean }> = ({ data, isEditable }) => {
   const p = data?.personal_info || {};
   const skills = data?.skills || {};
   const experiences = data?.experiences || [];
@@ -15,7 +15,11 @@ export const CompactTwoColumn: React.FC<{ data: any; accent?: string }> = ({ dat
   return (
     <div
       id="cv-print-root"
-      className="w-[794px] min-w-[794px] max-w-[794px] min-h-[1123px] bg-white text-slate-800 font-sans shadow-2xl rounded-xs print:shadow-none print:max-w-none text-xs flex flex-row box-border overflow-hidden"
+      contentEditable={isEditable}
+      suppressContentEditableWarning={true}
+      className={`w-[794px] min-w-[794px] max-w-[794px] min-h-[1123px] bg-white text-slate-800 font-sans shadow-2xl rounded-xs print:shadow-none print:max-w-none text-xs flex flex-row box-border overflow-hidden ${
+        isEditable ? 'outline-3 outline-dashed outline-amber-500 ring-4 ring-amber-500/20 cursor-text' : ''
+      }`}
       style={{ width: '794px', minHeight: '1123px' }}
     >
       {/* Left Sidebar (33%) */}

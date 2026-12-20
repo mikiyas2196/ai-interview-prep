@@ -666,39 +666,34 @@ export const serverStore = {
       },
     ];
 
-    const recentSessions = completed.length > 0
-      ? completed.slice(-5).reverse().map((c) => ({
-          id: c.id,
-          title: c.title,
-          mode: c.mode,
-          category: c.category,
-          overall_score: String(c.report?.overall_score || '8.5'),
-          created_at: c.created_at,
-        }))
-      : fallbackSessions;
+    const recentSessions = completed.slice(-5).reverse().map((c) => ({
+      id: c.id,
+      title: c.title,
+      mode: c.mode,
+      category: c.category,
+      overall_score: c.report?.overall_score ? String(c.report.overall_score) : null,
+      created_at: c.created_at,
+    }));
 
-    const totalQuestions = completed.length > 0
-      ? completed.reduce((acc, curr) => acc + (curr.questions?.length || 0), 0)
-      : 18;
-
-    const readiness = completed.length > 0 ? (completed[0].report?.readiness_percentage || 85) : 85;
+    const totalQuestions = completed.reduce((acc, curr) => acc + (curr.questions?.length || 0), 0);
+    const readiness = completed.length > 0 ? (completed[0].report?.readiness_percentage || 0) : 0;
     const avgScore = completed.length > 0
       ? Math.round(
-          (completed.reduce((acc, curr) => acc + (curr.report?.overall_score || 8.5), 0) / completed.length) * 10
+          completed.reduce((acc, curr) => acc + (curr.report?.overall_score || 0), 0) / completed.length
         )
-      : 84; // 84 / 10 = 8.4 in Dashboard UI
+      : 0;
 
     return {
       total_questions_answered: totalQuestions,
-      completed_sessions: completed.length || 3,
+      completed_sessions: completed.length,
       readiness_percentage: readiness,
       average_score: avgScore,
-      category_scores: [
-        { category: 'Technical Problem Solving', score: 88 },
-        { category: 'System Architecture', score: 82 },
-        { category: 'Communication & STAR Stories', score: 86 },
-        { category: 'Code Quality & Clean Code', score: 90 },
-      ],
+      category_scores: completed.length > 0 ? [
+        { category: 'Technical Problem Solving', score: avgScore },
+        { category: 'System Architecture', score: Math.round(avgScore * 0.95) },
+        { category: 'Communication & STAR Stories', score: Math.round(avgScore * 0.92) },
+        { category: 'Code Quality & Clean Code', score: Math.round(avgScore * 0.98) },
+      ] : [],
       target_job: targetJob,
       memory_insights: {
         recent_memories: allMemories,

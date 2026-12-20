@@ -2,7 +2,7 @@
 
 import React from 'react';
 
-export const ClassicCorporate: React.FC<{ data: any; accent?: string }> = ({ data }) => {
+export const ClassicCorporate: React.FC<{ data: any; accent?: string; isEditable?: boolean }> = ({ data, isEditable }) => {
   const p = data?.personal_info || {};
   const skills = data?.skills || {};
   const experiences = data?.experiences || [];
@@ -14,10 +14,14 @@ export const ClassicCorporate: React.FC<{ data: any; accent?: string }> = ({ dat
   return (
     <div
       id="cv-print-root"
-      className="w-[794px] min-w-[794px] max-w-[794px] min-h-[1123px] bg-white text-slate-900 font-serif shadow-2xl rounded-xs print:shadow-none print:max-w-none text-xs p-7 box-border overflow-hidden flex flex-col justify-between"
+      contentEditable={isEditable}
+      suppressContentEditableWarning={true}
+      className={`w-[794px] min-w-[794px] max-w-[794px] min-h-[1123px] bg-white text-slate-900 font-serif shadow-2xl rounded-xs print:shadow-none print:max-w-none text-xs p-7 box-border overflow-hidden flex flex-col justify-between ${
+        isEditable ? 'outline-3 outline-dashed outline-amber-500 ring-4 ring-amber-500/20 cursor-text' : ''
+      }`}
       style={{ width: '794px', minHeight: '1123px' }}
     >
-      <div className="space-y-3.5">
+      <div className="space-y-5 flex-1 flex flex-col justify-evenly">
         {/* Centered Traditional Header */}
         <div className="text-center space-y-1 border-b-2 border-slate-900 pb-3">
           <h1 className="text-2xl font-bold tracking-normal uppercase text-slate-950 font-serif">{p.full_name || 'Candidate Name'}</h1>

@@ -2,10 +2,10 @@ const { spawn } = require('child_process');
 const path = require('path');
 
 const rootDir = __dirname;
-const serverDir = path.join(rootDir, 'server');
+const serverDir = path.join(rootDir, 'backend');
 const frontendDir = path.join(rootDir, 'frontend');
 
-console.log('\x1b[36m%s\x1b[0m', '=== Starting AI Interview Preparation Platform ===');
+console.log('\x1b[36m%s\x1b[0m', '=== Starting AI Powered CV builder and Interview preparation platform ===');
 console.log('1. Starting Node.js Backend on http://127.0.0.1:8000 ...');
 console.log('2. Starting Next.js Frontend on http://localhost:3000 ...\n');
 

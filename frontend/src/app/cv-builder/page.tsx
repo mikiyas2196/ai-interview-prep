@@ -5,6 +5,9 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/services/api';
 import { CV_TEMPLATES, CvTemplateRenderer } from '@/components/cv-templates/CvTemplateRenderer';
+import { QuickCvBuilderModal } from '@/components/cv-builder/QuickCvBuilderModal';
+import { CvContentEditorModal } from '@/components/cv-builder/CvContentEditorModal';
+import { STANDARD_CV_SECTIONS, getProfilePrefilledAnswers } from '@/components/cv-builder/cvQuestions';
 import {
   FileText,
   Sparkles,
@@ -26,15 +29,15 @@ import {
   Check,
   ChevronRight,
   Info,
-  FileCode
+  FileCode,
+  Pencil,
+  RotateCcw
 } from 'lucide-react';
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
-import { toPng } from 'html-to-image';
+import { exportCvToVectorPdf } from '@/utils/pdfExport';
 import { downloadDocx } from '@/utils/docxExport';
 
 export default function CvBuilderPage() {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
 
   // Wizard Steps: 1 = Gather Info, 2 = Choose Template, 3 = Preview & Download
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
@@ -42,8 +45,21 @@ export default function CvBuilderPage() {
   // Target role configuration
   const [targetRole, setTargetRole] = useState<string>('');
   const [loadingQuestions, setLoadingQuestions] = useState<boolean>(false);
-  const [categories, setCategories] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>(STANDARD_CV_SECTIONS);
   const [activeCategoryIndex, setActiveCategoryIndex] = useState<number>(0);
+
+  // Quick CV Builder Modal State
+  const [showQuickModal, setShowQuickModal] = useState<boolean>(false);
+
+  // Open Quick CV builder automatically if ?quick=1 or ?quick=true is in URL
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('quick') === '1' || params.get('quick') === 'true') {
+        setShowQuickModal(true);
+      }
+    }
+  }, []);
 
   // User Answers to AI questions
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -55,6 +71,10 @@ export default function CvBuilderPage() {
   // Generated CV Data
   const [buildingCv, setBuildingCv] = useState<boolean>(false);
   const [cvData, setCvData] = useState<any>(null);
+  const [originalCvData, setOriginalCvData] = useState<any>(null);
+
+  // Online Template Edit State
+  const [showEditModal, setShowEditModal] = useState<boolean>(false);
 
   // Export Format (PDF or DOCX) & Export States
   const [downloadFormat, setDownloadFormat] = useState<'pdf' | 'docx'>('pdf');
@@ -83,15 +103,16 @@ export default function CvBuilderPage() {
         target_role: roleOverride || targetRole || 'Software Professional',
       });
 
-      setCategories(res.data.categories || []);
+      if (res.data.categories && res.data.categories.length > 0) {
+        setCategories(res.data.categories);
+      }
       
       // Auto-prefill if answers are currently empty
       if (Object.keys(answers).length === 0 && res.data.prefilled) {
         setAnswers(res.data.prefilled);
       }
     } catch (err: any) {
-      console.error('Failed to load CV questions', err);
-      setStatusMessage({ type: 'error', text: 'Failed to generate questions. You can fill the fields manually.' });
+      console.warn('Failed to load customized CV questions from API, using standard 6 sections', err);
     } finally {
       setLoadingQuestions(false);
     }
@@ -106,45 +127,17 @@ export default function CvBuilderPage() {
   // Handle Input Changes
   const handleAnswerChange = (key: string, value: string) => {
     setAnswers((prev) => ({ ...prev, [key]: value }));
+    if (key === 'target_role_field' && value.trim()) {
+      setTargetRole(value.trim());
+    }
   };
 
-  // Quick fill from user profile
+  // Quick fill from user profile across all 15 questions
   const handleQuickFillFromProfile = () => {
     if (!user) return;
-    const prefilled: Record<string, string> = {
-      full_name: user.profile?.full_name || user.name || '',
-      headline: user.profile?.professional_headline || targetRole,
-      email: user.email || '',
-      phone: user.profile?.phone || '',
-      location: user.profile?.location || '',
-      website: '',
-      summary: user.profile?.professional_summary || '',
-      technical_skills: (user.skills || []).map((s) => s.name).join(', '),
-      soft_skills: 'Problem Solving, Agile Collaboration, System Design, Communication',
-      experience_details: (user.experiences || [])
-        .map(
-          (e) =>
-            `Company: ${e.company}\nTitle: ${e.title}\nDates: ${e.start_date || ''} - ${e.end_date || 'Present'}\nDetails: ${e.description || ''}`
-        )
-        .join('\n\n'),
-      education_details: (user.educations || [])
-        .map(
-          (ed) =>
-            `Institution: ${ed.institution}\nDegree: ${ed.degree} (${ed.field_of_study || ''})\nDates: ${ed.start_date || ''} - ${ed.end_date || ''}\nDetails: ${ed.description || ''}`
-        )
-        .join('\n\n'),
-      project_details: (user.projects || [])
-        .map(
-          (p) =>
-            `Project: ${p.title}\nRole: ${p.role || 'Developer'}\nTech Stack: ${(p.technologies || []).join(', ')}\nDetails: ${p.description || ''}`
-        )
-        .join('\n\n'),
-      certifications_list: (user.certifications || []).map((c) => `${c.name} (${c.issuing_organization || ''})`).join(', '),
-      languages_list: (user.profile?.languages || ['English']).join(', '),
-    };
-
+    const prefilled = getProfilePrefilledAnswers(user, targetRole);
     setAnswers(prefilled);
-    setStatusMessage({ type: 'success', text: 'Loaded information from your candidate profile!' });
+    setStatusMessage({ type: 'success', text: 'Loaded 15 interview answers from your candidate profile!' });
   };
 
   // 1-Click AI Polish (STAR Format)
@@ -179,18 +172,39 @@ export default function CvBuilderPage() {
   };
 
   // Build the CV immediately using User Answers & Selected Template
-  const handleBuildCv = async () => {
+  const handleBuildCv = async (fromQuickModal = false) => {
     setBuildingCv(true);
     setStatusMessage(null);
     try {
+      const roleToUse = answers.target_role_field || targetRole || 'Full Stack Software Developer';
       const res = await api.post('/cv-builder/build', {
         answers,
-        target_role: targetRole,
+        target_role: roleToUse,
         template_id: selectedTemplate,
       });
 
       setCvData(res.data.cv_data);
-      setCurrentStep(3); // Jump to preview & download!
+      setOriginalCvData(JSON.parse(JSON.stringify(res.data.cv_data)));
+
+      // Automatically refresh candidate profile in AuthContext
+      if (refreshUser) {
+        await refreshUser();
+      }
+
+      if (fromQuickModal) {
+        setShowQuickModal(false);
+        setCurrentStep(2); // Step 2: user selects CV template!
+        setStatusMessage({
+          type: 'success',
+          text: 'AI successfully synthesized your CV and automatically filled your Candidate Profile! Choose a template below to preview and export.',
+        });
+      } else {
+        setCurrentStep(3); // Jump to preview & download!
+        setStatusMessage({
+          type: 'success',
+          text: 'CV synthesized and Candidate Profile automatically updated with your information!',
+        });
+      }
     } catch (err: any) {
       console.error('Build CV error:', err);
       setStatusMessage({ type: 'error', text: 'Failed to synthesize CV: ' + (err.response?.data?.message || err.message) });
@@ -199,11 +213,10 @@ export default function CvBuilderPage() {
     }
   };
 
-  // 1-Page A4 PDF Download with exact alignment and proportional scaling
+  // Vector A4 PDF Download with real selectable text
   const handleDownloadPdf = async () => {
-    const element = document.getElementById('cv-print-root');
-    if (!element) {
-      setStatusMessage({ type: 'error', text: 'CV preview element not found. Please re-select a template.' });
+    if (!cvData) {
+      setStatusMessage({ type: 'error', text: 'Please build or select a CV before downloading PDF.' });
       return;
     }
 
@@ -211,87 +224,11 @@ export default function CvBuilderPage() {
     setStatusMessage(null);
 
     try {
-      // 1. Fixed standard A4 dimensions (794px width) to prevent responsive clipping
-      const targetWidth = 794;
-      const targetHeight = element.offsetHeight || 1123;
-
-      let dataUrl = '';
-      try {
-        dataUrl = await toPng(element, {
-          quality: 1,
-          pixelRatio: 2,
-          backgroundColor: '#ffffff',
-          width: targetWidth,
-          height: targetHeight,
-          style: {
-            width: `${targetWidth}px`,
-            maxWidth: `${targetWidth}px`,
-            minWidth: `${targetWidth}px`,
-            margin: '0',
-            transform: 'none',
-          },
-          cacheBust: true,
-        });
-      } catch (toImgErr) {
-        console.warn('html-to-image attempt failed, falling back to html2canvas...', toImgErr);
-        const canvas = await html2canvas(element, {
-          scale: 2,
-          useCORS: true,
-          logging: false,
-          backgroundColor: '#ffffff',
-          width: targetWidth,
-          height: targetHeight,
-        });
-        dataUrl = canvas.toDataURL('image/png');
-      }
-
-      if (!dataUrl) {
-        throw new Error('Unable to serialize CV preview.');
-      }
-
-      // 2. Build standard A4 PDF (210mm x 297mm)
-      const pdf = new jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: 'a4',
+      const fileName = exportCvToVectorPdf(cvData, selectedTemplate);
+      setStatusMessage({
+        type: 'success',
+        text: `Downloaded selectable vector PDF "${fileName}" successfully!`,
       });
-
-      const pdfPageWidth = 210;
-      const pdfPageHeight = 297;
-      const imgProps = pdf.getImageProperties(dataUrl);
-
-      // 3. Strict 1-Page Alignment without top/bottom blank gaps:
-      // A standard CV must start at the very top (yOffset = 0) and fill the page width (210mm)
-      const renderWidth = pdfPageWidth;
-      const renderHeight = (imgProps.height * pdfPageWidth) / imgProps.width;
-
-      let finalWidth = renderWidth;
-      let finalHeight = renderHeight;
-      let xOffset = 0;
-      let yOffset = 0;
-
-      if (finalHeight > pdfPageHeight) {
-        // If content slightly exceeds 297mm, proportionally scale to fit exactly 1 page
-        const scaleFactor = pdfPageHeight / finalHeight;
-        finalHeight = pdfPageHeight;
-        finalWidth = renderWidth * scaleFactor;
-        xOffset = (pdfPageWidth - finalWidth) / 2;
-        yOffset = 0;
-      } else {
-        // Fill full page height and width edge-to-edge with 0 gap above or below
-        finalHeight = pdfPageHeight;
-        finalWidth = pdfPageWidth;
-        xOffset = 0;
-        yOffset = 0;
-      }
-
-      // Add single page image with exact alignment
-      pdf.addImage(dataUrl, 'PNG', xOffset, yOffset, finalWidth, finalHeight, undefined, 'FAST');
-
-      const candidateName = (cvData?.personal_info?.full_name || 'Candidate').replace(/\s+/g, '_');
-      pdf.save(`${candidateName}_CV.pdf`);
-
-      setStatusMessage({ type: 'success', text: `Downloaded 1-page "${candidateName}_CV.pdf" successfully with proper alignment!` });
     } catch (err: any) {
       console.error('PDF generation error:', err);
       setStatusMessage({
@@ -345,9 +282,12 @@ export default function CvBuilderPage() {
         template_id: selectedTemplate,
         cv_data: cvData,
       });
+      if (refreshUser) {
+        await refreshUser();
+      }
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
-      setStatusMessage({ type: 'success', text: 'CV saved to your dashboard portfolio!' });
+      setStatusMessage({ type: 'success', text: 'CV saved to dashboard and Candidate Profile synced successfully!' });
     } catch (err: any) {
       console.error('Save CV error:', err);
       setStatusMessage({ type: 'error', text: 'Failed to save CV.' });
@@ -360,51 +300,51 @@ export default function CvBuilderPage() {
         {/* Top Header & Breadcrumb (Hidden during print) */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 print:hidden">
           <div className="min-w-0">
-            <div className="flex items-center space-x-2 text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-1">
-              <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
+            <div className="flex items-center space-x-2 text-xs font-semibold text-[#F45B3D] uppercase tracking-wider mb-1">
+              <Sparkles className="w-4 h-4 text-[#C2410C] shrink-0" />
               <span>AI CV Studio & Generator</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-100 tracking-tight">AI-Powered CV Builder</h1>
-            <p className="text-xs text-slate-400 mt-1 max-w-2xl">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[#202024] tracking-tight">AI-Powered CV Builder</h1>
+            <p className="text-xs text-[#514D4D] mt-1 max-w-2xl">
               Answer tailored AI questions, choose from 5 attractive templates, and build a publication-ready PDF in seconds.
             </p>
           </div>
 
           {/* Step Progress Indicators */}
-          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 bg-slate-900 border border-slate-800 p-1.5 rounded-2xl">
+          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 bg-white border border-[#EEE9E7] p-1.5 rounded-2xl">
             <button
               onClick={() => setCurrentStep(1)}
               className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 currentStep === 1
-                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#F45B3D] text-white shadow-md shadow-[0_4px_20px_rgba(244,91,61,0.18)]'
+                  : 'text-[#514D4D] hover:text-[#202024]'
               }`}
             >
               <Edit3 className="w-3.5 h-3.5 shrink-0" />
               <span>1. Information</span>
             </button>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+            <ChevronRight className="w-3.5 h-3.5 text-[#777477] shrink-0" />
             <button
               onClick={() => setCurrentStep(2)}
               className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 currentStep === 2
-                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#F45B3D] text-white shadow-md shadow-[0_4px_20px_rgba(244,91,61,0.18)]'
+                  : 'text-[#514D4D] hover:text-[#202024]'
               }`}
             >
               <Layout className="w-3.5 h-3.5 shrink-0" />
               <span>2. Templates</span>
             </button>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+            <ChevronRight className="w-3.5 h-3.5 text-[#777477] shrink-0" />
             <button
               onClick={() => {
                 if (cvData) setCurrentStep(3);
-                else handleBuildCv();
+                else handleBuildCv(false);
               }}
               className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                 currentStep === 3
-                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#F45B3D] text-white shadow-md shadow-[0_4px_20px_rgba(244,91,61,0.18)]'
+                  : 'text-[#514D4D] hover:text-[#202024]'
               }`}
             >
               <Eye className="w-3.5 h-3.5 shrink-0" />
@@ -418,15 +358,15 @@ export default function CvBuilderPage() {
           <div
             className={`p-3.5 rounded-xl text-xs flex items-center justify-between border print:hidden ${
               statusMessage.type === 'success'
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+                ? 'bg-[#DDF3E5]/70 border-[#86EFAC] text-[#15803D]'
+                : 'bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]'
             }`}
           >
             <div className="flex items-center space-x-2">
               <Info className="w-4 h-4 shrink-0" />
               <span>{statusMessage.text}</span>
             </div>
-            <button onClick={() => setStatusMessage(null)} className="text-slate-400 hover:text-slate-200 cursor-pointer">
+            <button onClick={() => setStatusMessage(null)} className="text-[#514D4D] hover:text-[#202024] cursor-pointer">
               ✕
             </button>
           </div>
@@ -438,9 +378,9 @@ export default function CvBuilderPage() {
         {currentStep === 1 && (
           <div className="space-y-6 min-w-0">
             {/* Top Toolbar: Target Role & Quick Actions */}
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="bg-white border border-[#EEE9E7] rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="flex-1 w-full md:max-w-md min-w-0">
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-[#514D4D] uppercase tracking-wider mb-1.5">
                   Target Role / Specialty
                 </label>
                 <div className="flex items-center space-x-2">
@@ -449,12 +389,12 @@ export default function CvBuilderPage() {
                     value={targetRole}
                     onChange={(e) => setTargetRole(e.target.value)}
                     placeholder="e.g. Senior Full Stack Developer"
-                    className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-600 focus:outline-hidden min-w-0"
+                    className="w-full bg-[#FFF9F5] border border-[#EEE9E7] focus:border-[#F45B3D] rounded-xl px-3 py-2 text-xs text-[#202024] placeholder-[#777477] focus:outline-hidden min-w-0"
                   />
                   <button
                     onClick={() => fetchAiQuestions(targetRole)}
                     disabled={loadingQuestions}
-                    className="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-3 py-2 rounded-xl border border-slate-700 transition-colors flex items-center space-x-1 shrink-0 cursor-pointer"
+                    className="bg-[#FFE8D5] hover:bg-[#FBEFEB] text-[#202024] text-xs px-3 py-2 rounded-xl border border-[#EEE9E7] transition-colors flex items-center space-x-1 shrink-0 cursor-pointer"
                   >
                     {loadingQuestions ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
                     <span>Refresh</span>
@@ -463,18 +403,29 @@ export default function CvBuilderPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full md:w-auto">
+                {/* Quick CV Builder Button - Located to the left of Quick-Fill from Profile */}
+                <button
+                  type="button"
+                  onClick={() => setShowQuickModal(true)}
+                  className="flex-1 sm:flex-initial justify-center bg-[#FFE8D5] hover:bg-[#FBEFEB] text-[#202024] border border-[#EEE9E7] text-xs font-semibold px-4 py-2.5 rounded-full transition-all flex items-center space-x-2 cursor-pointer group"
+                  title="Open Quick CV Builder Guided Questionnaire"
+                >
+                  <Sparkles className="w-4 h-4 text-[#C2410C] shrink-0 group-hover:rotate-12 transition-transform animate-pulse" />
+                  <span>Quick CV Builder</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={handleQuickFillFromProfile}
-                  className="flex-1 sm:flex-initial justify-center bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-300 border border-indigo-500/30 text-xs font-medium px-4 py-2.5 rounded-xl transition-all flex items-center space-x-2 cursor-pointer"
+                  className="flex-1 sm:flex-initial justify-center bg-[#FFF0EA] hover:bg-[#F45B3D]/25 text-[#D9432A] border border-[#FFE8D5] text-xs font-medium px-4 py-2.5 rounded-xl transition-all flex items-center space-x-2 cursor-pointer"
                 >
-                  <Sparkles className="w-4 h-4 text-indigo-400 shrink-0" />
+                  <Sparkles className="w-4 h-4 text-[#F45B3D] shrink-0" />
                   <span>Quick-Fill from Profile</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setCurrentStep(2)}
-                  className="flex-1 sm:flex-initial justify-center bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition-all shadow-md shadow-indigo-600/20 flex items-center space-x-2 cursor-pointer"
+                  className="flex-1 sm:flex-initial justify-center bg-[#F45B3D] hover:bg-[#D9432A] text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition-all shadow-md shadow-[0_4px_20px_rgba(244,91,61,0.12)] flex items-center space-x-2 cursor-pointer"
                 >
                   <span>Select Template</span>
                   <ArrowRight className="w-4 h-4 shrink-0" />
@@ -483,17 +434,17 @@ export default function CvBuilderPage() {
             </div>
 
             {/* Main Questionnaire Box */}
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden w-full min-w-0">
+            <div className="bg-white border border-[#EEE9E7] rounded-2xl overflow-hidden w-full min-w-0">
               {/* Category Navigation Pills - Responsive wrapping so all categories are accessible without horizontal scrolling */}
-              <div className="flex flex-wrap border-b border-slate-800 bg-slate-950/60 p-2 sm:p-2.5 gap-1.5 sm:gap-2">
+              <div className="flex flex-wrap border-b border-[#EEE9E7] bg-[#FFF9F5] p-2 sm:p-2.5 gap-1.5 sm:gap-2">
                 {categories.map((cat, idx) => (
                   <button
                     key={cat.id || idx}
                     onClick={() => setActiveCategoryIndex(idx)}
                     className={`px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                       activeCategoryIndex === idx
-                        ? 'bg-indigo-600 text-white shadow-sm font-semibold'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                        ? 'bg-[#F45B3D] text-white shadow-sm font-semibold'
+                        : 'text-[#514D4D] hover:text-[#202024] hover:bg-[#FFF9F5]'
                     }`}
                   >
                     <span>{cat.title}</span>
@@ -505,16 +456,16 @@ export default function CvBuilderPage() {
               <div className="p-6">
                 {loadingQuestions ? (
                   <div className="py-12 text-center space-y-3">
-                    <Loader2 className="w-8 h-8 text-indigo-400 animate-spin mx-auto" />
-                    <p className="text-xs text-slate-400">Gemini AI is generating tailored questions for "{targetRole}"...</p>
+                    <Loader2 className="w-8 h-8 text-[#F45B3D] animate-spin mx-auto" />
+                    <p className="text-xs text-[#514D4D]">Gemini AI is generating tailored questions for "{targetRole}"...</p>
                   </div>
                 ) : categories.length > 0 && categories[activeCategoryIndex] ? (
                   <div className="space-y-6">
-                    <div className="border-b border-slate-800/80 pb-3">
-                      <h2 className="text-base font-bold text-slate-100 flex items-center space-x-2">
+                    <div className="border-b border-[#EEE9E7] pb-3">
+                      <h2 className="text-base font-bold text-[#202024] flex items-center space-x-2">
                         <span>{categories[activeCategoryIndex].title}</span>
                       </h2>
-                      <p className="text-xs text-slate-400 mt-0.5">{categories[activeCategoryIndex].description}</p>
+                      <p className="text-xs text-[#514D4D] mt-0.5">{categories[activeCategoryIndex].description}</p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -529,9 +480,9 @@ export default function CvBuilderPage() {
                             className={`space-y-1.5 ${isTextarea ? 'md:col-span-2' : ''}`}
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <label className="text-xs font-semibold text-slate-200 flex items-center space-x-1.5">
+                              <label className="text-xs font-semibold text-[#202024] flex items-center space-x-1.5">
                                 <span>{q.label}</span>
-                                {q.required && <span className="text-rose-400 text-[10px]">*</span>}
+                                {q.required && <span className="text-[#BE123C] text-[10px]">*</span>}
                               </label>
 
                               {/* AI Enhance button for textareas */}
@@ -540,7 +491,7 @@ export default function CvBuilderPage() {
                                   type="button"
                                   onClick={() => handleAiPolishSection(q.key, categories[activeCategoryIndex].id)}
                                   disabled={isEnhancing}
-                                  className="text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 px-2.5 py-1 rounded-lg transition-all flex items-center space-x-1 cursor-pointer shrink-0"
+                                  className="text-[11px] font-semibold text-[#F45B3D] hover:text-[#D9432A] bg-[#FFF0EA] hover:bg-[#D9432A]/20 border border-[#FFE8D5] px-2.5 py-1 rounded-lg transition-all flex items-center space-x-1 cursor-pointer shrink-0"
                                 >
                                   {isEnhancing ? (
                                     <>
@@ -549,7 +500,7 @@ export default function CvBuilderPage() {
                                     </>
                                   ) : (
                                     <>
-                                      <Wand2 className="w-3 h-3 text-amber-300" />
+                                      <Wand2 className="w-3 h-3 text-[#C2410C]" />
                                       <span>AI Polish (STAR Action Format)</span>
                                     </>
                                   )}
@@ -562,32 +513,30 @@ export default function CvBuilderPage() {
                                 rows={4}
                                 value={currentVal}
                                 onChange={(e) => handleAnswerChange(q.key, e.target.value)}
-                                placeholder={q.placeholder}
-                                className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl p-3 text-xs text-slate-100 placeholder-slate-600 focus:outline-hidden leading-relaxed font-sans min-w-0"
+                                className="w-full bg-[#FFF9F5] border border-[#EEE9E7] focus:border-[#F45B3D] rounded-xl p-3 text-xs text-[#202024] placeholder-[#777477] focus:outline-hidden leading-relaxed font-sans min-w-0"
                               />
                             ) : (
                               <input
                                 type={q.type || 'text'}
                                 value={currentVal}
                                 onChange={(e) => handleAnswerChange(q.key, e.target.value)}
-                                placeholder={q.placeholder}
-                                className="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-3 py-2.5 text-xs text-slate-100 placeholder-slate-600 focus:outline-hidden min-w-0"
+                                className="w-full bg-[#FFF9F5] border border-[#EEE9E7] focus:border-[#F45B3D] rounded-xl px-3 py-2.5 text-xs text-[#202024] placeholder-[#777477] focus:outline-hidden min-w-0"
                               />
                             )}
 
-                            {q.tip && <p className="text-[11px] text-slate-500">{q.tip}</p>}
+                            {q.tip && <p className="text-[11px] text-[#777477]">{q.tip}</p>}
                           </div>
                         );
                       })}
                     </div>
 
                     {/* Navigation Buttons within Wizard */}
-                    <div className="flex flex-col sm:flex-row justify-between items-center gap-3 pt-4 border-t border-slate-800">
+                    <div className="flex flex-col sm:flex-row justify-between items-center gap-3 pt-4 border-t border-[#EEE9E7]">
                       <button
                         type="button"
                         disabled={activeCategoryIndex === 0}
                         onClick={() => setActiveCategoryIndex((prev) => Math.max(0, prev - 1))}
-                        className="w-full sm:w-auto text-center px-4 py-2 text-xs font-medium text-slate-400 hover:text-slate-200 disabled:opacity-30 disabled:hover:text-slate-400 transition-colors cursor-pointer"
+                        className="w-full sm:w-auto text-center px-4 py-2 text-xs font-medium text-[#514D4D] hover:text-[#202024] disabled:opacity-30 disabled:hover:text-[#514D4D] transition-colors cursor-pointer"
                       >
                         ← Previous Section
                       </button>
@@ -596,7 +545,7 @@ export default function CvBuilderPage() {
                         <button
                           type="button"
                           onClick={() => setActiveCategoryIndex((prev) => Math.min(categories.length - 1, prev + 1))}
-                          className="w-full sm:w-auto text-center bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-4 py-2 rounded-xl transition-colors cursor-pointer"
+                          className="w-full sm:w-auto text-center bg-[#FFE8D5] hover:bg-[#FBEFEB] text-[#202024] text-xs font-semibold px-4 py-2 rounded-xl transition-colors cursor-pointer"
                         >
                           Next: {categories[activeCategoryIndex + 1]?.title} →
                         </button>
@@ -604,7 +553,7 @@ export default function CvBuilderPage() {
                         <button
                           type="button"
                           onClick={() => setCurrentStep(2)}
-                          className="w-full sm:w-auto text-center justify-center bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition-all shadow-md shadow-indigo-600/30 flex items-center space-x-2 cursor-pointer"
+                          className="w-full sm:w-auto text-center justify-center bg-[#F45B3D] hover:bg-[#D9432A] text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition-all shadow-md shadow-[0_4px_20px_rgba(244,91,61,0.18)] flex items-center space-x-2 cursor-pointer"
                         >
                           <span>Proceed to Template Selection</span>
                           <ArrowRight className="w-4 h-4" />
@@ -614,10 +563,10 @@ export default function CvBuilderPage() {
                   </div>
                 ) : (
                   <div className="py-10 text-center space-y-3">
-                    <p className="text-slate-400 text-xs">No questions loaded yet.</p>
+                    <p className="text-[#514D4D] text-xs">No questions loaded yet.</p>
                     <button
                       onClick={() => fetchAiQuestions()}
-                      className="bg-indigo-600 text-white text-xs px-4 py-2 rounded-xl font-medium cursor-pointer"
+                      className="bg-[#F45B3D] text-white text-xs px-4 py-2 rounded-xl font-medium cursor-pointer"
                     >
                       Generate Questions
                     </button>
@@ -634,8 +583,8 @@ export default function CvBuilderPage() {
         {currentStep === 2 && (
           <div className="space-y-6">
             <div className="text-center max-w-xl mx-auto space-y-2">
-              <h2 className="text-xl font-extrabold text-slate-100">Choose Your Favorite CV Template</h2>
-              <p className="text-xs text-slate-400">
+              <h2 className="text-xl font-extrabold text-[#202024]">Choose Your Favorite CV Template</h2>
+              <p className="text-xs text-[#514D4D]">
                 Select one of 5 professionally crafted, ATS-optimized templates. You can switch templates anytime with 1 click.
               </p>
             </div>
@@ -651,17 +600,17 @@ export default function CvBuilderPage() {
                     onClick={() => setSelectedTemplate(tpl.id)}
                     className={`relative rounded-2xl p-4 border transition-all cursor-pointer flex flex-col justify-between ${
                       isSelected
-                        ? 'bg-indigo-950/40 border-indigo-500 shadow-xl shadow-indigo-500/20 ring-2 ring-indigo-500/50'
-                        : 'bg-slate-900 border-slate-800 hover:border-slate-700'
+                        ? 'bg-[#FFF0EA] border-[#F45B3D] shadow-[0_4px_20px_rgba(244,91,61,0.12)] ring-2 ring-[#F45B3D]/40'
+                        : 'bg-white border-[#EEE9E7] hover:border-[#EEE9E7]'
                     }`}
                   >
                     {/* Badge */}
                     <div className="flex justify-between items-center mb-3">
-                      <span className="text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-bold uppercase tracking-wider bg-[#FFE8D5] text-[#514D4D] px-2 py-0.5 rounded-full">
                         {tpl.badge}
                       </span>
                       {isSelected && (
-                        <div className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center">
+                        <div className="w-5 h-5 rounded-full bg-[#F45B3D] text-white flex items-center justify-center">
                           <Check className="w-3.5 h-3.5" />
                         </div>
                       )}
@@ -671,15 +620,15 @@ export default function CvBuilderPage() {
                     <div className="w-full h-36 bg-white rounded-lg p-2.5 shadow-inner mb-3 overflow-hidden text-[6px] text-slate-800 space-y-1.5 opacity-90">
                       {tpl.id === 'modern_executive' && (
                         <div>
-                          <div className="h-6 bg-slate-900 rounded-xs mb-1.5 p-1 flex justify-between items-center text-white font-bold">
+                          <div className="h-6 bg-white rounded-xs mb-1.5 p-1 flex justify-between items-center text-white font-bold">
                             <span>NAME</span>
-                            <span className="text-indigo-400">ROLE</span>
+                            <span className="text-[#F45B3D]">ROLE</span>
                           </div>
                           <div className="space-y-1">
-                            <div className="h-1.5 w-1/3 bg-indigo-600 rounded-xs"></div>
+                            <div className="h-1.5 w-1/3 bg-[#F45B3D] rounded-xs"></div>
                             <div className="h-1 w-full bg-slate-200 rounded-xs"></div>
                             <div className="h-1 w-5/6 bg-slate-200 rounded-xs"></div>
-                            <div className="h-1.5 w-1/4 bg-indigo-600 rounded-xs mt-2"></div>
+                            <div className="h-1.5 w-1/4 bg-[#F45B3D] rounded-xs mt-2"></div>
                             <div className="h-1 w-4/5 bg-slate-200 rounded-xs"></div>
                           </div>
                         </div>
@@ -694,7 +643,7 @@ export default function CvBuilderPage() {
                           <div className="space-y-1">
                             <div className="h-1 w-full bg-slate-200 rounded-xs"></div>
                             <div className="h-1 w-3/4 bg-slate-200 rounded-xs"></div>
-                            <div className="h-1.5 w-1/3 bg-slate-800 rounded-xs mt-1.5"></div>
+                            <div className="h-1.5 w-1/3 bg-[#FFE8D5] rounded-xs mt-1.5"></div>
                             <div className="h-1 w-5/6 bg-slate-200 rounded-xs"></div>
                           </div>
                         </div>
@@ -732,13 +681,13 @@ export default function CvBuilderPage() {
 
                       {tpl.id === 'compact_two_column' && (
                         <div className="flex h-full gap-1">
-                          <div className="w-1/3 bg-slate-900 rounded-xs p-1 text-white space-y-1">
-                            <div className="h-2 w-2 rounded-full bg-indigo-500"></div>
+                          <div className="w-1/3 bg-white rounded-xs p-1 text-white space-y-1">
+                            <div className="h-2 w-2 rounded-full bg-[#F45B3D]"></div>
                             <div className="h-0.5 w-full bg-slate-700"></div>
                             <div className="h-0.5 w-4/5 bg-slate-700"></div>
                           </div>
                           <div className="w-2/3 p-1 space-y-1">
-                            <div className="h-1.5 w-1/2 bg-indigo-600 rounded-xs"></div>
+                            <div className="h-1.5 w-1/2 bg-[#F45B3D] rounded-xs"></div>
                             <div className="h-1 w-full bg-slate-200 rounded-xs"></div>
                             <div className="h-1 w-3/4 bg-slate-200 rounded-xs"></div>
                           </div>
@@ -747,17 +696,17 @@ export default function CvBuilderPage() {
                     </div>
 
                     <div>
-                      <h3 className="font-bold text-sm text-slate-100">{tpl.name}</h3>
-                      <p className="text-[11px] text-slate-400 mt-1 leading-snug">{tpl.description}</p>
+                      <h3 className="font-bold text-sm text-[#202024]">{tpl.name}</h3>
+                      <p className="text-[11px] text-[#514D4D] mt-1 leading-snug">{tpl.description}</p>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-slate-800">
+                    <div className="mt-4 pt-3 border-t border-[#EEE9E7]">
                       <button
                         type="button"
                         className={`w-full py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-indigo-600 text-white'
-                            : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
+                            ? 'bg-[#F45B3D] text-white'
+                            : 'bg-[#FFE8D5] hover:bg-[#FBEFEB] text-[#514D4D]'
                         }`}
                       >
                         {isSelected ? 'Selected' : 'Use Template'}
@@ -773,7 +722,7 @@ export default function CvBuilderPage() {
               <button
                 type="button"
                 onClick={() => setCurrentStep(1)}
-                className="w-full sm:w-auto justify-center px-4 py-2 text-xs font-semibold text-slate-400 hover:text-slate-200 flex items-center space-x-1 cursor-pointer"
+                className="w-full sm:w-auto justify-center px-4 py-2 text-xs font-semibold text-[#514D4D] hover:text-[#202024] flex items-center space-x-1 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5 mr-1 shrink-0" />
                 <span>Back to Information Form</span>
@@ -781,9 +730,9 @@ export default function CvBuilderPage() {
 
               <button
                 type="button"
-                onClick={handleBuildCv}
+                onClick={() => handleBuildCv(false)}
                 disabled={buildingCv}
-                className="w-full sm:w-auto justify-center bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-6 py-3 rounded-xl transition-all shadow-lg shadow-indigo-600/30 flex items-center space-x-2 cursor-pointer"
+                className="w-full sm:w-auto justify-center bg-[#F45B3D] hover:bg-[#D9432A] text-white text-xs font-semibold px-6 py-3 rounded-xl transition-all shadow-lg shadow-[0_4px_20px_rgba(244,91,61,0.18)] flex items-center space-x-2 cursor-pointer"
               >
                 {buildingCv ? (
                   <>
@@ -792,7 +741,7 @@ export default function CvBuilderPage() {
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
+                    <Sparkles className="w-4 h-4 text-[#C2410C] shrink-0" />
                     <span>Build CV Immediately</span>
                     <ArrowRight className="w-4 h-4 shrink-0" />
                   </>
@@ -808,14 +757,14 @@ export default function CvBuilderPage() {
         {currentStep === 3 && cvData && (
           <div className="space-y-6 min-w-0">
             {/* Top Action Toolbar */}
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4 print:hidden">
+            <div className="bg-white border border-[#EEE9E7] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4 print:hidden">
               {/* Quick Template Switcher */}
               <div className="flex items-center space-x-2 min-w-0">
-                <span className="text-xs font-semibold text-slate-400 shrink-0">Template:</span>
+                <span className="text-xs font-semibold text-[#514D4D] shrink-0">Template:</span>
                 <select
                   value={selectedTemplate}
                   onChange={(e) => setSelectedTemplate(e.target.value)}
-                  className="bg-slate-950 border border-slate-800 text-slate-100 text-xs rounded-xl px-3 py-1.5 font-medium focus:outline-hidden cursor-pointer min-w-0"
+                  className="bg-[#FFF9F5] border border-[#EEE9E7] text-[#202024] text-xs rounded-xl px-3 py-1.5 font-medium focus:outline-hidden cursor-pointer min-w-0"
                 >
                   {CV_TEMPLATES.map((tpl) => (
                     <option key={tpl.id} value={tpl.id}>
@@ -825,44 +774,60 @@ export default function CvBuilderPage() {
                 </select>
               </div>
 
-              {/* Action Buttons: Edit, Save, Print, Download PDF */}
+              {/* Action Buttons: Edit Online, Direct Edit, Save, Print, Download PDF */}
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setCurrentStep(1)}
-                  className="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3.5 py-2 rounded-xl transition-colors flex items-center space-x-1.5 cursor-pointer"
+                  onClick={() => setShowEditModal(true)}
+                  className="bg-[#FFF0EA] hover:bg-[#FFF0EA] text-[#D9432A] border border-[#F45B3D]/40 text-xs font-semibold px-3.5 py-2 rounded-xl transition-all flex items-center space-x-1.5 cursor-pointer shadow-sm hover:scale-[1.02]"
+                  title="Open online editor to customize text, add/remove bullet points, jobs, educations, or projects"
                 >
-                  <Edit3 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <span>Edit Details</span>
+                  <Edit3 className="w-3.5 h-3.5 text-[#F45B3D] shrink-0" />
+                  <span>Edit Template Content</span>
                 </button>
+
+                {originalCvData && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCvData(JSON.parse(JSON.stringify(originalCvData)));
+                      setStatusMessage({ type: 'success', text: 'Template reverted to initial AI synthesized content.' });
+                    }}
+                    className="bg-[#FFE8D5] hover:bg-[#FBEFEB] text-[#514D4D] hover:text-[#202024] text-xs font-medium px-3 py-2 rounded-xl transition-colors hidden xl:flex items-center space-x-1.5 cursor-pointer"
+                    title="Revert all online edits back to initial AI version"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 text-[#514D4D] shrink-0" />
+                    <span>Reset</span>
+                  </button>
+                )}
 
                 <button
                   type="button"
                   onClick={handleSaveCv}
-                  className="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3.5 py-2 rounded-xl transition-colors flex items-center space-x-1.5 cursor-pointer"
+                  className="bg-[#FFE8D5] hover:bg-[#FBEFEB] text-[#202024] text-xs font-medium px-3.5 py-2 rounded-xl transition-colors flex items-center space-x-1.5 cursor-pointer"
                 >
-                  {saveSuccess ? <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> : <Save className="w-3.5 h-3.5 text-indigo-400 shrink-0" />}
+                  {saveSuccess ? <Check className="w-3.5 h-3.5 text-[#15803D] shrink-0" /> : <Save className="w-3.5 h-3.5 text-[#F45B3D] shrink-0" />}
                   <span>{saveSuccess ? 'Saved!' : 'Save CV'}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={handlePrint}
-                  className="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3.5 py-2 rounded-xl transition-colors flex items-center space-x-1.5 cursor-pointer"
+                  className="bg-[#FFE8D5] hover:bg-[#FBEFEB] text-[#202024] text-xs font-medium px-3.5 py-2 rounded-xl transition-colors flex items-center space-x-1.5 cursor-pointer"
                 >
-                  <Printer className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                  <Printer className="w-3.5 h-3.5 text-[#F45B3D] shrink-0" />
                   <span>Print / Vector PDF</span>
                 </button>
 
                 {/* Format Chooser (PDF or DOCX) */}
-                <div className="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800">
+                <div className="flex items-center bg-[#FFF9F5] p-1 rounded-xl border border-[#EEE9E7]">
                   <button
                     type="button"
                     onClick={() => setDownloadFormat('pdf')}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center space-x-1.5 cursor-pointer ${
                       downloadFormat === 'pdf'
-                        ? 'bg-indigo-600 text-white shadow-xs'
-                        : 'text-slate-400 hover:text-slate-200'
+                        ? 'bg-[#F45B3D] text-white shadow-xs'
+                        : 'text-[#514D4D] hover:text-[#202024]'
                     }`}
                   >
                     <FileText className="w-3.5 h-3.5 shrink-0" />
@@ -873,8 +838,8 @@ export default function CvBuilderPage() {
                     onClick={() => setDownloadFormat('docx')}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center space-x-1.5 cursor-pointer ${
                       downloadFormat === 'docx'
-                        ? 'bg-indigo-600 text-white shadow-xs'
-                        : 'text-slate-400 hover:text-slate-200'
+                        ? 'bg-[#F45B3D] text-white shadow-xs'
+                        : 'text-[#514D4D] hover:text-[#202024]'
                     }`}
                   >
                     <FileCode className="w-3.5 h-3.5 shrink-0" />
@@ -886,7 +851,7 @@ export default function CvBuilderPage() {
                   type="button"
                   onClick={downloadFormat === 'pdf' ? handleDownloadPdf : handleDownloadDocx}
                   disabled={downloadingPdf || downloadingDocx}
-                  className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-5 py-2 rounded-xl transition-all shadow-md shadow-emerald-600/20 flex items-center space-x-2 cursor-pointer"
+                  className="bg-[#16A34A] hover:bg-[#16A34A] text-white text-xs font-semibold px-5 py-2 rounded-xl transition-all shadow-md shadow-emerald-600/20 flex items-center space-x-2 cursor-pointer"
                 >
                   {downloadingPdf || downloadingDocx ? (
                     <>
@@ -904,16 +869,56 @@ export default function CvBuilderPage() {
             </div>
 
             {/* Rendered CV Document Canvas */}
-            <div className="p-2 sm:p-4 md:p-6 bg-slate-950/80 border border-slate-800/80 rounded-2xl flex justify-start lg:justify-center overflow-x-auto scrollbar-thin print:p-0 print:border-none print:bg-transparent max-w-full">
+            <div className="p-2 sm:p-4 md:p-6 bg-[#FFF9F5]/90 border border-[#EEE9E7] rounded-2xl flex justify-start lg:justify-center overflow-x-auto scrollbar-thin print:p-0 print:border-none print:bg-transparent max-w-full">
               <div className="shadow-2xl ring-1 ring-slate-800/80 my-1 mx-auto rounded-xs overflow-hidden w-fit shrink-0">
                 <CvTemplateRenderer
                   templateId={selectedTemplate}
                   data={cvData}
+                  isEditable={false}
                 />
               </div>
             </div>
           </div>
         )}
+
+        {/* Online CV Content Editor Modal */}
+        <CvContentEditorModal
+          isOpen={showEditModal}
+          onClose={() => setShowEditModal(false)}
+          cvData={cvData}
+          onUpdateCvData={(newData) => setCvData(newData)}
+          onResetOriginal={originalCvData ? () => {
+            setCvData(JSON.parse(JSON.stringify(originalCvData)));
+            setStatusMessage({ type: 'success', text: 'Template reverted to initial AI synthesized content.' });
+          } : undefined}
+          onSaveToProfile={async () => {
+            try {
+              await api.post('/cv-builder/sync-profile', {
+                cv_data: cvData,
+                target_role: targetRole,
+              });
+              if (refreshUser) await refreshUser();
+              setStatusMessage({ type: 'success', text: 'Edited CV details successfully synchronized to Candidate Profile!' });
+            } catch (err: any) {
+              console.error('Failed to sync to profile:', err);
+              setStatusMessage({ type: 'error', text: 'Failed to sync to profile.' });
+            }
+          }}
+        />
+
+        {/* Quick CV Builder 6-Section Guided Modal */}
+        <QuickCvBuilderModal
+          isOpen={showQuickModal}
+          onClose={() => setShowQuickModal(false)}
+          answers={answers}
+          onAnswerChange={handleAnswerChange}
+          onQuickFillProfile={handleQuickFillFromProfile}
+          onAiPolish={handleAiPolishSection}
+          enhancingKey={enhancingKey}
+          onBuildCv={() => handleBuildCv(true)}
+          buildingCv={buildingCv}
+          targetRole={targetRole}
+        />
       </div>
     </DashboardLayout>
   );

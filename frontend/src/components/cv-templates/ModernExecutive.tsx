@@ -3,7 +3,7 @@
 import React from 'react';
 import { Mail, Phone, MapPin, Globe } from 'lucide-react';
 
-export const ModernExecutive: React.FC<{ data: any; accent?: string }> = ({ data }) => {
+export const ModernExecutive: React.FC<{ data: any; accent?: string; isEditable?: boolean }> = ({ data, isEditable }) => {
   const p = data?.personal_info || {};
   const skills = data?.skills || {};
   const experiences = data?.experiences || [];
@@ -15,12 +15,16 @@ export const ModernExecutive: React.FC<{ data: any; accent?: string }> = ({ data
   return (
     <div
       id="cv-print-root"
-      className="w-[794px] min-w-[794px] max-w-[794px] min-h-[1123px] bg-white text-slate-800 font-sans shadow-2xl rounded-xs print:shadow-none print:max-w-none text-xs box-border overflow-hidden flex flex-col justify-between"
+      contentEditable={isEditable}
+      suppressContentEditableWarning={true}
+      className={`w-[794px] min-w-[794px] max-w-[794px] min-h-[1123px] bg-white text-slate-800 font-sans shadow-2xl rounded-xs print:shadow-none print:max-w-none text-xs box-border overflow-hidden flex flex-col justify-between ${
+        isEditable ? 'outline-3 outline-dashed outline-amber-500 ring-4 ring-amber-500/20 cursor-text' : ''
+      }`}
       style={{ width: '794px', minHeight: '1123px' }}
     >
-      <div>
+      <div className="flex-1 flex flex-col">
         {/* Top Header Banner */}
-        <div className="bg-slate-900 text-white px-7 py-5 border-b-4 border-indigo-600 box-border">
+        <div className="bg-slate-900 text-white px-8 py-6 border-b-4 border-indigo-600 box-border">
           <div className="flex items-center justify-between gap-4">
             <div className="max-w-[460px]">
               <h1 className="text-2xl font-black tracking-tight text-white uppercase leading-tight">{p.full_name || 'Your Full Name'}</h1>
@@ -55,7 +59,7 @@ export const ModernExecutive: React.FC<{ data: any; accent?: string }> = ({ data
           </div>
         </div>
 
-        <div className="px-7 py-4 space-y-3.5 box-border">
+        <div className="px-8 py-6 space-y-5 flex-1 flex flex-col justify-evenly box-border">
           {/* Executive Summary */}
           {data.summary && (
             <div>
@@ -220,7 +224,6 @@ export const ModernExecutive: React.FC<{ data: any; accent?: string }> = ({ data
       {/* Subtle bottom footer to frame the A4 page */}
       <div className="px-7 py-2 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-[9.5px] text-slate-400">
         <span>{p.full_name || 'Candidate'} • Professional CV</span>
-        <span>A4 Format • AI Verified</span>
       </div>
     </div>
   );

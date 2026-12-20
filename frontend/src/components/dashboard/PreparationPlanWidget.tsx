@@ -57,8 +57,8 @@ export const PreparationPlanWidget: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex justify-center py-10">
-        <div className="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+      <div className="bg-white border border-[#EEE9E7] p-6 rounded-2xl flex justify-center py-10">
+        <div className="w-6 h-6 border-2 border-[#F45B3D] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -68,22 +68,22 @@ export const PreparationPlanWidget: React.FC = () => {
   const progressPercent = Math.round((completedCount / totalCount) * 100);
 
   return (
-    <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
+    <div className="bg-white border border-[#EEE9E7] p-6 rounded-2xl space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center space-x-3">
-          <div className="p-2 bg-indigo-600/20 text-indigo-400 rounded-xl border border-indigo-500/30">
+          <div className="p-2 bg-[#FFF0EA] text-[#F45B3D] rounded-xl border border-[#FFE8D5]">
             <Calendar className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-bold text-slate-100 text-base">{plan?.title || 'Personalized 7-Day Prep Plan'}</h3>
-            <p className="text-xs text-slate-400">{completedCount} of {totalCount} daily modules completed ({progressPercent}%)</p>
+            <h3 className="font-bold text-[#202024] text-base">{plan?.title || 'Personalized 7-Day Prep Plan'}</h3>
+            <p className="text-xs text-[#514D4D]">{completedCount} of {totalCount} daily modules completed ({progressPercent}%)</p>
           </div>
         </div>
 
         <button
           onClick={handleGeneratePlan}
           disabled={generating}
-          className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors self-start sm:self-auto"
+          className="bg-[#FFE8D5] hover:bg-[#FBEFEB] text-[#202024] border border-[#EEE9E7] px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors self-start sm:self-auto"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${generating ? 'animate-spin' : ''}`} />
           <span>{generating ? 'Generating...' : 'Regenerate Plan'}</span>
@@ -91,9 +91,9 @@ export const PreparationPlanWidget: React.FC = () => {
       </div>
 
       {/* Progress Bar */}
-      <div className="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-800">
+      <div className="w-full bg-[#FFF9F5] h-2 rounded-full overflow-hidden border border-[#EEE9E7]">
         <div
-          className="bg-indigo-500 h-full transition-all duration-300"
+          className="bg-[#F45B3D] h-full transition-all duration-300"
           style={{ width: `${progressPercent}%` }}
         />
       </div>
@@ -106,32 +106,32 @@ export const PreparationPlanWidget: React.FC = () => {
             onClick={() => handleToggleItem(item.id)}
             className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-start justify-between ${
               item.is_completed
-                ? 'bg-slate-950/40 border-slate-800/60 opacity-70'
-                : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+                ? 'bg-[#FFF9F5] border-[#EEE9E7] opacity-70'
+                : 'bg-[#FFF9F5] border-[#EEE9E7] hover:border-[#EEE9E7]'
             }`}
           >
             <div className="flex items-start space-x-3">
-              <button className="mt-0.5 text-slate-400">
+              <button className="mt-0.5 text-[#514D4D]">
                 {item.is_completed ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  <CheckCircle2 className="w-4 h-4 text-[#15803D]" />
                 ) : (
-                  <Circle className="w-4 h-4 text-slate-600 hover:text-indigo-400" />
+                  <Circle className="w-4 h-4 text-[#777477] hover:text-[#F45B3D]" />
                 )}
               </button>
               <div>
                 <div className="flex items-center space-x-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider bg-slate-800 px-2 py-0.5 rounded text-indigo-300">
+                  <span className="text-[10px] font-bold uppercase tracking-wider bg-[#FFE8D5] px-2 py-0.5 rounded text-[#D9432A]">
                     Day {item.day_number}
                   </span>
-                  <span className={`text-xs font-semibold ${item.is_completed ? 'line-through text-slate-500' : 'text-slate-200'}`}>
+                  <span className={`text-xs font-semibold ${item.is_completed ? 'line-through text-[#777477]' : 'text-[#202024]'}`}>
                     {item.title}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">{item.description}</p>
+                <p className="text-[11px] text-[#514D4D] mt-1 leading-relaxed">{item.description}</p>
               </div>
             </div>
 
-            <span className="text-[10px] text-slate-500 font-mono hidden sm:block shrink-0">
+            <span className="text-[10px] text-[#777477] font-mono hidden sm:block shrink-0">
               {item.focus_area}
             </span>
           </div>

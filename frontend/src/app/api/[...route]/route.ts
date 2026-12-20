@@ -446,89 +446,66 @@ ${fileText.slice(0, 4000)}`;
       target_role: role,
       categories: [
         {
-          id: 'personal',
-          title: 'Contact & Personal Details',
+          id: 'personal_info',
+          number: 1,
+          title: '1. Personal Information',
           description: 'Essential contact information for employers to reach you',
           questions: [
-            { key: 'full_name', label: 'Full Legal Name', type: 'text', placeholder: 'e.g. Alex Morgan', required: true },
-            { key: 'headline', label: 'Professional Headline', type: 'text', placeholder: 'e.g. Senior Full Stack Engineer', required: true },
-            { key: 'email', label: 'Email Address', type: 'email', placeholder: 'alex@example.com', required: true },
-            { key: 'phone', label: 'Phone Number', type: 'text', placeholder: '+1 (555) 019-2834' },
-            { key: 'location', label: 'Location (City, Country)', type: 'text', placeholder: 'San Francisco, CA or Remote' },
-            { key: 'website', label: 'Portfolio / GitHub / LinkedIn', type: 'text', placeholder: 'https://github.com/alex' },
+            { key: 'full_name', label: '1. What is your full name?', type: 'text', placeholder: 'e.g. Mikiyas Sebsibe Taye', required: true, tip: 'Provide your full legal name as it should appear on your CV header.' },
+            { key: 'location', label: '2. Where are you currently located? (City and Country)', type: 'text', placeholder: 'e.g. Addis Ababa, Ethiopia or Remote', required: true, tip: 'City and Country help employers evaluate timezone and relocation availability.' },
+            { key: 'contact_details', label: '3. What are your contact details? (Phone number, professional email, LinkedIn, GitHub, portfolio, or other relevant links)', type: 'textarea', placeholder: 'Phone: +251 91 234 5678\nEmail: mikiyassebsibe@gmail.com\nLinkedIn: linkedin.com/in/mikiyas\nGitHub: github.com/mikiyas\nPortfolio: portfolio.dev', required: true, tip: 'Include working phone, professional email, and online portfolio/code profiles.' },
           ],
         },
         {
-          id: 'summary',
-          title: 'Executive Summary',
-          description: 'A powerful 2-3 sentence overview of your career impact',
+          id: 'professional_profile',
+          number: 2,
+          title: '2. Professional Profile',
+          description: 'Your career status, target job position, and executive overview',
           questions: [
-            {
-              key: 'summary',
-              label: 'Professional Summary',
-              type: 'textarea',
-              placeholder: 'Results-driven developer with 4+ years building high-traffic web applications...',
-              required: true,
-            },
-          ],
-        },
-        {
-          id: 'skills',
-          title: 'Core Competencies & Skills',
-          description: 'Technical proficiencies, frameworks, tools, and methodologies',
-          questions: [
-            { key: 'technical_skills', label: 'Primary Technical Stack', type: 'textarea', placeholder: 'React, Next.js, Node.js, TypeScript, Tailwind CSS, PostgreSQL' },
-            { key: 'tools_platforms', label: 'Tools, DevOps & Cloud', type: 'text', placeholder: 'Docker, AWS, Git, Vercel, CI/CD, Linux' },
-            { key: 'soft_skills', label: 'Leadership & Collaboration Skills', type: 'text', placeholder: 'Agile/Scrum, Mentorship, Cross-Functional Team Leadership' },
-          ],
-        },
-        {
-          id: 'experience',
-          title: 'Work Experience',
-          description: 'Your career trajectory and notable accomplishments',
-          questions: [
-            { key: 'exp_1_company', label: 'Latest / Current Company', type: 'text', placeholder: 'TechCorp Solutions' },
-            { key: 'exp_1_role', label: 'Job Title / Role', type: 'text', placeholder: 'Senior Full Stack Developer' },
-            { key: 'exp_1_period', label: 'Dates / Duration', type: 'text', placeholder: '2022 - Present' },
-            {
-              key: 'exp_1_bullets',
-              label: 'Key Achievements (STAR format recommended)',
-              type: 'textarea',
-              placeholder: '• Led redesign of main dashboard, reducing load times by 40%.\n• Built microservices handling 2M+ daily requests with 99.9% uptime.',
-            },
+            { key: 'professional_status', label: '4. What is your current professional status? (Student, fresh graduate, experienced professional, career changer, etc.)', type: 'text', placeholder: 'e.g. Fresh graduate in IT / Experienced Software Engineer (4+ years)', required: true, tip: 'State your current career level so the AI can calibrate your CV seniority.' },
+            { key: 'target_role_field', label: '5. What job position or career field are you targeting? (e.g., IT Officer, Software Developer, Account Manager, Cybersecurity Engineer)', type: 'text', placeholder: 'e.g. Full Stack Developer, IT Officer, Cybersecurity Engineer', required: true, tip: 'Anchor role for ATS keyword optimization and recruiter search alignment.' },
+            { key: 'professional_description', label: '6. How would you describe yourself professionally? What are your strongest qualities, interests, and career goals?', type: 'textarea', placeholder: 'Results-oriented software developer passionate about scalable web platforms, efficient API architectures, and intuitive user experiences. Driven by collaborative problem solving, continuous technical growth, and delivering robust software solutions with measurable impact.', required: true, tip: 'AI will transform your description into an executive summary.' },
           ],
         },
         {
           id: 'education',
-          title: 'Education & Degrees',
-          description: 'Academic background and credentials',
+          number: 3,
+          title: '3. Education',
+          description: 'Educational background, degrees, institutions, and academic recognitions',
           questions: [
-            { key: 'edu_degree', label: 'Degree & Major', type: 'text', placeholder: 'B.Sc. in Computer Science or Information Technology' },
-            { key: 'edu_institution', label: 'University / College', type: 'text', placeholder: 'University of Technology' },
-            { key: 'edu_year', label: 'Graduation Year', type: 'text', placeholder: '2024' },
+            { key: 'education_background', label: '7. What is your educational background? Include:\n- Institution name\n- Degree or qualification\n- Field of study\n- Graduation year\n- CGPA or academic achievements (if applicable)', type: 'textarea', placeholder: 'Institution: Jimma University\nDegree: Bachelor of Science (B.Sc.)\nField of Study: Information Technology\nGraduation Year: 2024\nCGPA: 3.78/4.00, Dean\'s List for Academic Excellence', required: true, tip: 'Include your college/university, field of study, graduation year, and GPA.' },
+            { key: 'academic_awards', label: '8. Have you received any academic awards, scholarships, certificates, or other recognitions?', type: 'textarea', placeholder: 'e.g. University Merit Scholarship (2022-2024), 1st Place National Hackathon Winner 2023, Certificate of Academic Distinction', required: false, tip: 'Academic honors, scholarships, and competition recognitions reinforce excellence.' },
           ],
         },
         {
-          id: 'projects',
-          title: 'Featured Projects & Portfolio',
-          description: 'Highlighted software systems or open source contributions',
+          id: 'work_experience',
+          number: 4,
+          title: '4. Work Experience',
+          description: 'Employment history, internships, volunteer roles, and practical projects',
           questions: [
-            { key: 'proj_1_name', label: 'Project Title', type: 'text', placeholder: 'AI-Powered Interview Coach Platform' },
-            { key: 'proj_1_tech', label: 'Technologies Used', type: 'text', placeholder: 'Next.js, TypeScript, Tailwind CSS, Gemini AI API' },
-            {
-              key: 'proj_1_desc',
-              label: 'Description & Impact',
-              type: 'textarea',
-              placeholder: 'Engineered an interactive platform that dynamically tailors mock interviews and synthesizes professional CV templates.',
-            },
+            { key: 'work_experience', label: '9. Do you have any work experience, internships, or volunteer experience? For each, provide:\n- Organization name\n- Job title\n- Employment period\n- Main responsibilities\n- Key achievements', type: 'textarea', placeholder: 'Organization: Tech Innovations PLC\nJob Title: Full Stack Developer Intern\nPeriod: June 2023 - October 2023\nMain Responsibilities: Engineered frontend user interfaces in React and developed Node.js REST API microservices.\nKey Achievements: Automated client report generation saving 5 hours weekly; improved UI load speed by 35%.', required: false, tip: 'AI formats each role into STAR impact bullet points with strong action verbs.' },
+            { key: 'practical_projects', label: '10. Have you completed any practical assignments, freelance work, or personal projects relevant to your target position? Describe your role, tools used, and results.', type: 'textarea', placeholder: 'Project 1: Construction Company Management System\nRole: Lead Developer\nTools Used: React, Node.js, Express, MongoDB, Tailwind CSS\nResults: Built complete inventory and billing system; deployed live with 15 active users.\n\nProject 2: AI Interview & CV Studio Platform\nRole: Full Stack Architect\nTools Used: Next.js, TypeScript, Gemini AI API\nResults: Real-time candidate simulation and automated A4 CV generation.', required: false, tip: 'Academic capstones, open source repos, or freelance deliverables demonstrating your skills.' },
           ],
         },
         {
-          id: 'certifications',
-          title: 'Certifications & Accreditations',
-          description: 'Industry certifications, awards, and licenses',
+          id: 'skills_qualifications',
+          number: 5,
+          title: '5. Skills and Qualifications',
+          description: 'Technical competencies, soft skills, and languages',
           questions: [
-            { key: 'certifications_list', label: 'Certifications (comma-separated)', type: 'textarea', placeholder: 'AWS Certified Solutions Architect, Cisco Certified Network Associate (CCNA)' },
+            { key: 'technical_skills', label: '11. What are your technical or professional skills? (e.g., programming, networking, graphic design, project management, customer service)', type: 'textarea', placeholder: 'e.g. JavaScript, TypeScript, React, Next.js, Node.js, Express, Python, SQL, PostgreSQL, MongoDB, Git, Docker, REST APIs, Linux, Computer Networking', required: true, tip: 'List technical skills and tools separated by commas.' },
+            { key: 'soft_skills', label: '12. What soft skills do you possess? (e.g., communication, teamwork, leadership, problem-solving, adaptability)', type: 'textarea', placeholder: 'e.g. Analytical Problem Solving, Clear Communication, Cross-Functional Teamwork, Adaptability, Agile Collaboration', required: false, tip: 'Interpersonal strengths that highlight your effectiveness as a team player.' },
+            { key: 'languages', label: '13. What languages do you speak, and what is your proficiency level in each? (Native, fluent, intermediate, basic)', type: 'text', placeholder: 'e.g. English (Fluent / Professional), Amharic (Native), French (Intermediate)', required: false, tip: 'List spoken languages and working proficiency.' },
+          ],
+        },
+        {
+          id: 'additional_info',
+          number: 6,
+          title: '6. Additional Information',
+          description: 'Training, online certificates, leadership, volunteering, and extra credentials',
+          questions: [
+            { key: 'certifications_training', label: '14. Have you completed any professional training, online courses, workshops, or certifications? Include the course/provider and completion year.', type: 'textarea', placeholder: 'e.g. AWS Certified Solutions Architect (Amazon, 2024), Meta Front-End Developer Certificate (Coursera, 2023), Cisco CCNA Network Fundamentals (2023)', required: false, tip: 'Industry certifications, bootcamps, and verified online credentials.' },
+            { key: 'additional_activities', label: '15. What additional information would strengthen your CV? (e.g., leadership positions, volunteering, professional memberships, publications, achievements, or relevant extracurricular activities)', type: 'textarea', placeholder: 'e.g. President of University Computer Science Student Association (2023-2024), Volunteer Tech Tutor teaching coding to students, Member of IEEE Computer Society.', required: false, tip: 'Demonstrates community leadership, initiative, and proactive drive.' },
           ],
         },
       ],
@@ -536,76 +513,296 @@ ${fileText.slice(0, 4000)}`;
   }
 
   if (path === 'cv-builder/enhance-section') {
-    const raw = body.raw_text || '';
+    const raw = body.raw_input || body.raw_text || '';
     const polished = raw
-      ? `• Architected and optimized core features: ${raw.replace(/^•\s*/, '')}\n• Boosted operational efficiency and user engagement by implementing clean, scalable software architecture.`
+      ? `• Architected and optimized core features: ${raw.replace(/^[•\-*]\s*/, '').trim()}\n• Boosted operational efficiency and user engagement by implementing clean, scalable software architecture.`
       : '• Led development of responsive, accessible user interfaces achieving 99.9% uptime.';
-    return NextResponse.json({ polished_text: polished });
+    return NextResponse.json({
+      enhanced_text: polished,
+      polished_text: polished,
+      key_improvements: ['Strong STAR action verbs', 'Quantifiable efficiency impact'],
+    });
   }
 
   if (path === 'cv-builder/build') {
     const a = body.answers || {};
+    const contactText = a.contact_details || '';
+
+    const emailMatch = contactText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+    const email = emailMatch ? emailMatch[0] : (a.email || user?.email || 'mikiyassebsibe@gmail.com');
+
+    const phoneMatch = contactText.match(/(?:\+?\d{1,4}[ -]?)?(?:\(?\d{2,4}\)?[ -]?)?\d{3,4}[ -]?\d{3,4}/);
+    const phone = phoneMatch ? phoneMatch[0] : (a.phone || '+251 91 234 5678');
+
+    const linkedinMatch = contactText.match(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[^\s\n,]+/i);
+    const linkedin = linkedinMatch ? linkedinMatch[0] : (a.linkedin || 'https://linkedin.com/in/candidate');
+
+    const githubMatch = contactText.match(/(?:https?:\/\/)?(?:www\.)?github\.com\/[^\s\n,]+/i);
+    const github = githubMatch ? githubMatch[0] : (a.github || 'https://github.com/candidate');
+
+    const portfolioMatch = contactText.match(/(?:https?:\/\/)[^\s\n,]+/i);
+    const website = portfolioMatch ? portfolioMatch[0] : (a.website || linkedin || github || 'https://portfolio.dev');
+
+    const effectiveRole = a.target_role_field || body.target_role || 'Senior Full Stack Developer';
+    const headline = a.headline || `${effectiveRole} | Systems & Modern Technologies`;
+
+    // Summary
+    let summary = a.summary || a.professional_description || '';
+    if (!summary) {
+      summary = `Accomplished and proactive ${effectiveRole} experienced in modern software architectures, scalable systems, and collaborative development. Committed to delivering high performance, robust user experiences, and innovative digital solutions.`;
+    } else if (a.professional_status && !summary.includes(a.professional_status)) {
+      summary = `${a.professional_status}. ${summary}`;
+    }
+
+    // Skills
+    const rawTech = a.technical_skills || 'React, Next.js, Node.js, TypeScript, PostgreSQL, Docker, Git, REST APIs, Python';
+    const technicalList = rawTech.split(/[,;\n]+/).map((s: string) => s.trim()).filter(Boolean);
+
+    const rawSoft = a.soft_skills || 'Problem Solving, Team Leadership, Agile Collaboration, Strategic Planning, Communication';
+    const softList = rawSoft.split(/[,;\n]+/).map((s: string) => s.trim()).filter(Boolean);
+
+    const toolsList = technicalList.filter((s: string) =>
+      /git|docker|aws|linux|postman|jira|vscode|kubernetes|figma|mongodb|postgres/i.test(s)
+    );
+    if (toolsList.length === 0) {
+      toolsList.push('Docker', 'Git', 'Linux', 'RESTful APIs', 'PostgreSQL');
+    }
+
+    // Experiences
+    const experiences: any[] = [];
+    const rawExp = a.work_experience || a.experience_details || '';
+    if (rawExp.trim()) {
+      const expBlocks = rawExp.split(/\n\s*\n/).filter((b: string) => b.trim());
+      for (const block of expBlocks) {
+        const lines = block.split('\n').map((l: string) => l.trim()).filter(Boolean);
+        let company = 'Enterprise Solutions PLC';
+        let title = effectiveRole;
+        let start_date = '2023';
+        let end_date = 'Present';
+        let desc = '';
+        const highlights: string[] = [];
+
+        for (const line of lines) {
+          if (/^organization:|^company:/i.test(line)) {
+            company = line.replace(/^organization:|^company:/i, '').trim();
+          } else if (/^job title:|^title:|^role:/i.test(line)) {
+            title = line.replace(/^job title:|^title:|^role:/i, '').trim();
+          } else if (/^period:|^dates:|^employment period:/i.test(line)) {
+            const dates = line.replace(/^period:|^dates:|^employment period:/i, '').trim();
+            const parts = dates.split(/[-–—to]+/i);
+            start_date = parts[0]?.trim() || '2023';
+            end_date = parts[1]?.trim() || 'Present';
+          } else if (/^responsibilities:|^main responsibilities:/i.test(line)) {
+            desc = line.replace(/^responsibilities:|^main responsibilities:/i, '').trim();
+          } else if (/^achievements:|^key achievements:|^highlights:/i.test(line)) {
+            highlights.push(line.replace(/^achievements:|^key achievements:|^highlights:/i, '').trim());
+          } else if (line.startsWith('•') || line.startsWith('-')) {
+            highlights.push(line.replace(/^[•\-*]\s*/, '').trim());
+          } else if (!desc) {
+            desc = line;
+          } else {
+            highlights.push(line);
+          }
+        }
+
+        if (highlights.length === 0) {
+          highlights.push(`Engineered robust full-stack modules for ${effectiveRole} workflows, boosting efficiency and reliability.`);
+          highlights.push('Spearheaded core system optimizations and collaborated with cross-functional teams to deliver milestones.');
+        }
+
+        experiences.push({
+          company,
+          title,
+          location: a.location || 'Addis Ababa, Ethiopia',
+          start_date,
+          end_date,
+          is_current: /present/i.test(end_date),
+          description: desc || `Full cycle development and engineering operations for ${effectiveRole} projects.`,
+          highlights: highlights.slice(0, 4),
+          technologies: technicalList.slice(0, 4),
+        });
+      }
+    }
+
+    if (experiences.length === 0) {
+      experiences.push({
+        company: a.exp_1_company || 'Tech Innovations Inc.',
+        title: a.exp_1_role || effectiveRole,
+        location: a.location || 'Addis Ababa, Ethiopia',
+        start_date: '2023',
+        end_date: 'Present',
+        is_current: true,
+        description: 'Engineered high-performance web applications with responsive design patterns across all viewports.',
+        highlights: [
+          'Engineered scalable full-stack features, improving system performance and reducing response times by 35%.',
+          'Integrated AI microservices and optimized API throughput by 40% with 99.9% uptime.',
+          'Collaborated closely with cross-functional teams to deliver production releases on schedule.',
+        ],
+        technologies: technicalList.slice(0, 5),
+      });
+    }
+
+    // Educations
+    const educations: any[] = [];
+    const rawEdu = a.education_background || a.education_details || '';
+    const awardsText = a.academic_awards || '';
+    if (rawEdu.trim()) {
+      const eduBlocks = rawEdu.split(/\n\s*\n/).filter((b: string) => b.trim());
+      for (const block of eduBlocks) {
+        const lines = block.split('\n').map((l: string) => l.trim()).filter(Boolean);
+        let institution = 'Jimma University';
+        let degree = 'B.Sc. in Information Technology';
+        let start_date = '2020';
+        let end_date = '2024';
+        let details = awardsText ? `Honors: ${awardsText}` : '';
+
+        for (const line of lines) {
+          if (/^institution:|^university:|^college:/i.test(line)) {
+            institution = line.replace(/^institution:|^university:|^college:/i, '').trim();
+          } else if (/^degree:|^qualification:/i.test(line)) {
+            degree = line.replace(/^degree:|^qualification:/i, '').trim();
+          } else if (/^graduation year:|^graduation:|^year:|^dates:/i.test(line)) {
+            end_date = line.replace(/^graduation year:|^graduation:|^year:|^dates:/i, '').trim();
+          } else if (/^cgpa:|^gpa:|^achievements:|^honors:/i.test(line)) {
+            const detailStr = line.replace(/^cgpa:|^gpa:|^achievements:|^honors:/i, '').trim();
+            details = details ? `${details} | ${detailStr}` : detailStr;
+          }
+        }
+
+        educations.push({
+          institution,
+          degree,
+          location: a.location || 'Ethiopia',
+          start_date,
+          end_date,
+          details: details || (awardsText ? `Academic Honors: ${awardsText}` : 'CGPA: 3.78/4.00 | Dean’s Honor List'),
+        });
+      }
+    }
+
+    if (educations.length === 0) {
+      educations.push({
+        institution: a.edu_institution || 'Jimma University',
+        degree: a.edu_degree || "Bachelor's in Information Technology",
+        location: a.location || 'Addis Ababa, Ethiopia',
+        start_date: '2020',
+        end_date: a.edu_year || '2024',
+        details: awardsText ? `Recognitions: ${awardsText}` : 'CGPA: 3.78/4.00 • Dean’s List for Academic Excellence',
+      });
+    }
+
+    // Projects
+    const projects: any[] = [];
+    const rawProj = a.practical_projects || a.project_details || '';
+    if (rawProj.trim()) {
+      const projBlocks = rawProj.split(/\n\s*\n/).filter((b: string) => b.trim());
+      for (const block of projBlocks) {
+        const lines = block.split('\n').map((l: string) => l.trim()).filter(Boolean);
+        let name = 'Enterprise Software Solution';
+        let role = 'Lead Developer';
+        let desc = '';
+        let tools = technicalList.slice(0, 4);
+        const highlights: string[] = [];
+
+        for (const line of lines) {
+          if (/^project:|^project \d+:|^name:/i.test(line)) {
+            name = line.replace(/^project:|^project \d+:|^name:/i, '').trim();
+          } else if (/^role:/i.test(line)) {
+            role = line.replace(/^role:/i, '').trim();
+          } else if (/^tools:|^tools used:|^tech stack:/i.test(line)) {
+            tools = line.replace(/^tools:|^tools used:|^tech stack:/i, '').split(/[,;]+/).map((t: string) => t.trim()).filter(Boolean);
+          } else if (/^results:|^impact:|^outcomes:/i.test(line)) {
+            highlights.push(line.replace(/^results:|^impact:|^outcomes:/i, '').trim());
+          } else if (!desc) {
+            desc = line;
+          } else {
+            highlights.push(line);
+          }
+        }
+
+        projects.push({
+          name,
+          role,
+          description: desc || `Comprehensive practical project engineered with ${tools.slice(0, 3).join(', ')}.`,
+          technologies: tools,
+          highlights: highlights.length > 0 ? highlights : ['Designed modular software architecture and automated core processes.'],
+          url: null,
+        });
+      }
+    }
+
+    if (projects.length === 0) {
+      projects.push({
+        name: a.proj_1_name || 'AI Powered CV builder and Interview preparation platform',
+        role: 'Full Stack Architect',
+        technologies: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Gemini AI', 'Node.js'],
+        description: a.proj_1_desc || 'Designed a full-stack candidate preparation platform featuring dynamic question generation and real-time evaluation.',
+        highlights: [
+          'Engineered 1-page A4 PDF proportional export engine and Word docx generator.',
+          'Built responsive candidate interface with long-term interview progress memory.'
+        ],
+        url: null,
+      });
+    }
+
+    // Certifications & Training
+    const certifications: any[] = [];
+    const rawCerts = a.certifications_training || a.certifications_list || '';
+    if (rawCerts.trim()) {
+      const certLines = rawCerts.split(/[\n,;]+/).map((c: string) => c.trim()).filter(Boolean);
+      for (const c of certLines) {
+        const dateMatch = c.match(/\(([^)]+)\)/);
+        const date = dateMatch ? dateMatch[1] : '2023 - 2024';
+        const cleanName = c.replace(/\([^)]+\)/, '').trim();
+        certifications.push({
+          name: cleanName || c,
+          issuer: cleanName.includes('AWS') ? 'Amazon Web Services' : cleanName.includes('Cisco') ? 'Cisco Systems' : 'Accredited Institution',
+          date,
+        });
+      }
+    }
+
+    if (certifications.length === 0) {
+      certifications.push(
+        { name: 'Meta Front-End Developer Professional Certificate', issuer: 'Coursera / Meta', date: '2023' },
+        { name: 'AWS Certified Cloud Practitioner', issuer: 'Amazon Web Services', date: '2024' }
+      );
+    }
+
+    // Languages
+    let languages = ['English (Fluent / Professional)', 'Amharic (Native)'];
+    if (a.languages && a.languages.trim()) {
+      languages = a.languages.split(/[,;\n]+/).map((l: string) => l.trim()).filter(Boolean);
+    }
+
     const cvData = {
       personal_info: {
         full_name: a.full_name || user?.name || 'Mikiyas Sebsibe Taye',
-        headline: a.headline || 'Full Stack Engineer',
-        email: a.email || user?.email || 'mikiiyassebsibe@gmail.com',
-        phone: a.phone || '+251 91 234 5678',
-        location: a.location || 'Remote',
-        website: a.website || 'https://github.com',
+        headline,
+        email,
+        phone,
+        location: a.location || 'Addis Ababa, Ethiopia',
+        website,
+        linkedin,
+        github,
       },
-      summary:
-        a.summary ||
-        'Accomplished Full Stack Developer experienced in modern web technologies, scalable architectures, and AI-driven applications.',
+      summary,
       skills: {
-        technical: (a.technical_skills || 'React, Next.js, Node.js, TypeScript, Tailwind CSS')
-          .split(/,|\n/)
-          .map((s: string) => s.trim())
-          .filter(Boolean),
-        tools: (a.tools_platforms || 'Docker, AWS, Git, Vercel, REST APIs')
-          .split(/,|\n/)
-          .map((s: string) => s.trim())
-          .filter(Boolean),
-        soft: (a.soft_skills || 'Agile, Team Leadership, Problem Solving')
-          .split(/,|\n/)
-          .map((s: string) => s.trim())
-          .filter(Boolean),
+        technical: technicalList.slice(0, 10),
+        tools: toolsList.slice(0, 8),
+        soft: softList.slice(0, 6),
       },
-      experiences: [
-        {
-          company: a.exp_1_company || 'Tech Innovations Inc.',
-          role: a.exp_1_role || a.headline || 'Senior Full Stack Developer',
-          period: a.exp_1_period || '2023 - Present',
-          bullets: a.exp_1_bullets
-            ? a.exp_1_bullets.split('\n').filter(Boolean)
-            : [
-                'Engineered high-performance web applications with responsive design patterns across all viewports.',
-                'Integrated AI microservices and optimized API throughput by 40%.',
-              ],
-        },
-      ],
-      educations: [
-        {
-          institution: a.edu_institution || 'Jimma University',
-          degree: a.edu_degree || "Bachelor's in Information Technology",
-          year: a.edu_year || '2024',
-        },
-      ],
-      projects: [
-        {
-          name: a.proj_1_name || 'AI-Powered Interview Coach & CV Studio',
-          tech: a.proj_1_tech || 'Next.js, TypeScript, Tailwind CSS, Gemini AI',
-          description:
-            a.proj_1_desc ||
-            'Designed a full-stack candidate preparation platform featuring dynamic question generation and real-time evaluation.',
-        },
-      ],
-      certifications: (a.certifications_list || 'AWS Certified Solutions Architect, CCNA')
-        .split(/,|\n/)
-        .map((c: string) => c.trim())
-        .filter(Boolean),
+      experiences,
+      educations,
+      projects,
+      certifications,
+      languages,
     };
-    return NextResponse.json({ cv_data: cvData });
+    return NextResponse.json({
+      message: 'CV built successfully!',
+      template_id: body.template_id || 'modern_executive',
+      cv_data: cvData,
+    });
   }
 
   if (path === 'cv-builder/save') {

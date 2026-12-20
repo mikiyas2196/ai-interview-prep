@@ -2,12 +2,12 @@
   "name": "ai-interview-platform",
   "version": "2.0.0",
   "private": true,
-  "description": "AI-powered interview preparation platform with Node.js backend and Next.js frontend",
+  "description": "AI Powered CV builder and Interview preparation platform with Node.js backend and Next.js frontend",
   "scripts": {
     "dev": "node start-dev.js",
-    "dev:backend": "cd server && node server.js",
+    "dev:backend": "cd backend && node server.js",
     "dev:frontend": "npm run dev --prefix frontend",
     "build": "npm run build --prefix frontend",
-    "start": "node server/server.js"
+    "start": "node backend/server.js"
   }
 }

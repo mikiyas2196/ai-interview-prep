@@ -63,20 +63,21 @@ interface CvTemplateRendererProps {
   templateId: string;
   data: any;
   accent?: string;
+  isEditable?: boolean;
 }
 
-export const CvTemplateRenderer: React.FC<CvTemplateRendererProps> = ({ templateId, data, accent }) => {
+export const CvTemplateRenderer: React.FC<CvTemplateRendererProps> = ({ templateId, data, accent, isEditable }) => {
   switch (templateId) {
     case 'tech_minimalist':
-      return <TechMinimalist data={data} accent={accent} />;
+      return <TechMinimalist data={data} accent={accent} isEditable={isEditable} />;
     case 'creative_gradient':
-      return <CreativeGradient data={data} accent={accent} />;
+      return <CreativeGradient data={data} accent={accent} isEditable={isEditable} />;
     case 'classic_corporate':
-      return <ClassicCorporate data={data} accent={accent} />;
+      return <ClassicCorporate data={data} accent={accent} isEditable={isEditable} />;
     case 'compact_two_column':
-      return <CompactTwoColumn data={data} accent={accent} />;
+      return <CompactTwoColumn data={data} accent={accent} isEditable={isEditable} />;
     case 'modern_executive':
     default:
-      return <ModernExecutive data={data} accent={accent} />;
+      return <ModernExecutive data={data} accent={accent} isEditable={isEditable} />;
   }
 };
